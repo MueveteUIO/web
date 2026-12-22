@@ -7,9 +7,10 @@
         "http://localhost:8080/lineas/eco-e1/",
         "http://localhost:8080/tarifas/"
       ],
-      "numberOfRuns": 1
+      "numberOfRuns": 3
     },
     "assert": {
+      "aggregationMethod": "median",
       "assertions": {
         "categories:performance": ["error", { "minScore": 0.95 }],
         "categories:accessibility": ["error", { "minScore": 1 }],
