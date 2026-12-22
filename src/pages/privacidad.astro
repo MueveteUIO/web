@@ -1,0 +1,66 @@
+---
+import Page from "../layouts/Page.astro";
+---
+
+<Page
+  title="Privacidad | MuéveteUIO"
+  description="Qué sale de tu teléfono cuando usas MuéveteUIO, para qué y cuándo se borra."
+>
+  <article class="wrap prose">
+    <h1>Qué sale de tu teléfono</h1>
+    <p class="lead">
+      No hay cuentas, anuncios ni rastreadores. A dónde vas lo calcula tu teléfono y no lo sabe
+      nadie más.
+    </p>
+
+    <h2>Se queda en el teléfono</h2>
+    <ul>
+      <li>Tu ubicación mientras viajas y el recorrido que haces.</li>
+      <li>Lo que buscas, tus lugares guardados y tus viajes frecuentes.</li>
+      <li>Lo que la app aprende de ti: cuánto caminas y qué rutas prefieres.</li>
+    </ul>
+
+    <h2>Sale cuando lo usas</h2>
+    <ul>
+      <li>
+        <strong>Al avisar algo</strong> («Bus lleno», «No pasa»), se envía qué viste, la línea y el
+        punto donde lo avisaste. Se borra a los 30 días de vencer.
+      </li>
+      <li>
+        <strong>Al ver los avisos cercanos</strong>, tu posición sale redondeada a un kilómetro.
+      </li>
+      <li>
+        <strong>Si aceptas ayudar con tus viajes</strong>, se envía la línea, si era entre semana o
+        fin de semana, la franja del día y cuánto tardó. Sin coordenadas ni hora. Se borra a los 120
+        días, y nada se publica con menos de cinco personas. Viene apagado.
+      </li>
+    </ul>
+
+    <h2>Cómo evitamos saber quién eres</h2>
+    <p>
+      Al instalarla, la app crea un número al azar. El servidor no lo guarda: lo mezcla con un
+      secreto y con la fecha, así que el mismo teléfono no se puede seguir de un día para otro.
+      Tampoco guardamos la dirección IP junto a lo que avisas.
+    </p>
+
+    <h2>El mapa</h2>
+    <p>
+      Los dibujos del mapa vienen de OpenFreeMap y de los datos de relieve abiertos en Amazon Web
+      Services. Si eliges la vista de satélite, relieve o transporte, de Esri, OpenTopoMap o
+      memomaps. Ellos ven tu dirección IP y la zona del mapa que miras, como en cualquier página
+      web.
+    </p>
+
+    <h2>Tus derechos</h2>
+    <p>
+      La Ley Orgánica de Protección de Datos Personales te permite pedir, corregir o borrar tus
+      datos. Como no podemos saber cuáles avisos son tuyos, la forma de borrar todo lo demás es
+      desinstalar la app. Si tienes una duda,{" "}
+      <a href="https://github.com/MueveteUIO/mobile/security/advisories/new">
+        escríbenos en privado
+      </a>
+      .
+    </p>
+    <p class="soft">Vigente desde el 21 de diciembre de 2026.</p>
+  </article>
+</Page>

@@ -1,0 +1,251 @@
+---
+import Sign from "../../components/Sign.astro";
+import Page from "../../layouts/Page.astro";
+import { draw, frame, x, y } from "../../lib/map";
+import {
+  connections,
+  fareOn,
+  lines,
+  modeOf,
+  money,
+  nameOf,
+  NEW_FARES,
+  pathOf,
+  stopsOf,
+  type Line,
+} from "../../lib/network";
+
+export const getStaticPaths = () =>
+  lines.map((line) => ({ params: { line: pathOf(line).split("/")[2] }, props: { line } }));
+
+const { line } = Astro.props as { line: Line };
+const mode = modeOf(line);
+const stops = stopsOf(line);
+const shape = line.shape ?? stops.map((s) => [s.lat, s.lng] as [number, number]);
+const view = frame(shape);
+const dot = view.side / 100;
+const name = line.badge ? `${line.popularName} ${line.code}` : `${mode.name} ${line.code}`;
+const [before, after] = [fareOn(line.mode, "2026-12-31"), fareOn(line.mode, NEW_FARES)];
+const days = [
+  ["Lunes a viernes", line.schedule.weekday],
+  ["Sábado", line.schedule.saturday],
+  ["Domingo", line.schedule.sunday],
+] as const;
+const { peak, offPeak } = line.headwayMin;
+const about = line.verified ? "" : "~";
+---
+
+<Page
+  title={`${name}: ${line.sign}. Paradas, horario y recorrido | MuéveteUIO`}
+  description={`${name} de Quito, ${line.sign}: sus ${stops.length} paradas, a qué hora pasa, cada cuánto y cuánto cuesta.`}
+>
+  <article class="wrap" data-mode={line.mode}>
+    <svg
+      class="map"
+      viewBox={`${view.left.toFixed(1)} ${view.top.toFixed(1)} ${view.side.toFixed(1)} ${view.side.toFixed(1)}`}
+      role="img"
+      aria-label={`Recorrido de ${stops[0]!.name} a ${stops.at(-1)!.name}`}
+    >
+      <image href="/red.svg" x="0" y="-45" width="290" height="430" />
+      <path d={draw(shape, view.side / 1500)} stroke-width={dot * 1.1}></path>
+      {stops.map((s) => (
+        <circle
+          cx={x(s.lng).toFixed(1)}
+          cy={y(s.lat).toFixed(1)}
+          r={dot * 0.62}
+          stroke-width={dot * 0.4}
+        />
+      ))}
+    </svg>
+
+    <div>
+      <div class="board">
+        <Sign line={line} as="h1" />
+      </div>
+      <p id="estado" data-line={line.id} role="status" hidden></p>
+
+      <dl>
+        <div>
+          <dt>Pasa cada</dt>
+          <dd class="num">
+            {about}
+            {peak === offPeak ? peak : `${peak}–${offPeak}`} min
+          </dd>
+        </div>
+        <div>
+          <dt>Pasaje</dt>
+          <dd class="num">{money(after.full)}</dd>
+          {after.full !== before.full && (
+            <dd>desde el 1 de enero de 2027. Antes, {money(before.full)}.</dd>
+          )}
+          {before.confirmed === false && <dd>Por confirmar</dd>}
+        </div>
+        <div>
+          <dt>Horario</dt>
+          {days.map(([day, span]) => (
+            <dd>
+              {day}{" "}
+              <span class="num">{span ? `${about}${span.start}–${span.end}` : "no circula"}</span>
+            </dd>
+          ))}
+        </div>
+      </dl>
+      {!line.verified && (
+        <p class="soft">
+          {line.shapeInferred
+            ? "El recorrido, las paradas y el horario son estimados: "
+            : "El horario y las paradas son aproximados: "}
+          nadie los ha verificado en la calle.{" "}
+          <a href="https://github.com/MueveteUIO/database/issues/new/choose">
+            ¿Sabes algo distinto?
+          </a>
+        </p>
+      )}
+
+      <h2>{stops.length} paradas</h2>
+      <ol class="stops">
+        {stops.map((stop) => {
+          const others = connections(stop, line);
+          return (
+            <li>
+              <span>{stop.name}</span>
+              {others.length > 0 && (
+                <span class="others">
+                  {others.slice(0, 5).map((o) => (
+                    <a class="badge" data-mode={o.mode} href={pathOf(o)}>
+                      {o.badge ? nameOf(o) : o.code}
+                    </a>
+                  ))}
+                  {others.length > 5 && <span class="soft">y {others.length - 5} más</span>}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {!line.oneWay && (
+        <p class="soft">
+          Regresa por las mismas paradas, con cambios donde las calles son de una vía.
+        </p>
+      )}
+      <p class="soft">Opera: {line.operator}.</p>
+    </div>
+  </article>
+</Page>
+
+<script>
+  import "../../scripts/status";
+</script>
+
+<style>
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+    align-items: start;
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+  }
+  .map {
+    position: sticky;
+    top: 1.5rem;
+    width: 100%;
+    max-height: calc(100svh - 3rem);
+    aspect-ratio: 1;
+    border-radius: 18px;
+    background: var(--raised);
+    fill: none;
+    stroke: var(--mode);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .map circle {
+    fill: var(--raised);
+  }
+  .board {
+    max-width: 26rem;
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  }
+  #estado {
+    margin-top: 1.25rem;
+    font-weight: 700;
+  }
+  #estado[data-status="posible_corte"] {
+    color: light-dark(#b3261e, #ffb4ab);
+  }
+  #estado[data-status="pasando"] {
+    color: light-dark(#1d7a36, #7fd992);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem;
+    margin-block: 2rem;
+  }
+  dl div:last-child {
+    grid-column: 1 / -1;
+  }
+  dt {
+    color: var(--ink-soft);
+  }
+  dd.num {
+    font-size: 2rem;
+    line-height: 1.15;
+  }
+  dd .num {
+    font-size: 1.1875rem;
+  }
+  h2 {
+    margin-block: 3rem 1.25rem;
+    font-size: 2rem;
+  }
+  .stops {
+    margin-bottom: 1.5rem;
+  }
+  .stops li {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    padding: 0 0 1.15rem 2.25rem;
+  }
+  .stops li::before {
+    content: "";
+    position: absolute;
+    top: 0.8rem;
+    bottom: -0.8rem;
+    left: 0.5rem;
+    width: 0.3rem;
+    background: var(--mode);
+  }
+  .stops li:last-child::before {
+    display: none;
+  }
+  .stops li::after {
+    content: "";
+    position: absolute;
+    top: 0.3rem;
+    left: 0.1rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 0.25rem solid var(--mode);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+  .others {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: baseline;
+  }
+  .others .badge {
+    font-size: 1rem;
+  }
+  @media (max-width: 56rem) {
+    article {
+      grid-template-columns: 1fr;
+    }
+    .map {
+      position: static;
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>

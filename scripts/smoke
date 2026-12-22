@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Checks a running site from outside: scripts/smoke http://localhost:8080
+set -euo pipefail
+url=${1:-http://localhost:8080}
+
+expect() { # expect <what> <path> <text in headers or body>
+  curl -s --compressed -i "$url$2" | tr -d '\r' | grep -qF -- "$3" ||
+    { echo "✗ $1: $2 has no «$3»" >&2; exit 1; }
+  echo "✓ $1"
+}
+
+expect "vive" /health/ready "ok"
+expect "portada" / "Quito en bus"
+expect "una línea" /lineas/eco-e1/ "Las Universidades"
+expect "404 propio" /no-existe "Esta parada no existe"
+expect "404 de verdad" /no-existe "404"
+expect "política de contenido" / "default-src 'none'"
+expect "archivos con huella, para siempre" /fonts/BarlowCondensed-Bold.woff2 "immutable"

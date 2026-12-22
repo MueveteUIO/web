@@ -1,0 +1,6 @@
+dist
+.astro
+data
+package-lock.json
+*.svg
+*.md

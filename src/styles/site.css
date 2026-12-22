@@ -1,0 +1,296 @@
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 600;
+  src: url("/fonts/BarlowCondensed-SemiBold.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 700;
+  src: url("/fonts/BarlowCondensed-Bold.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-weight: 400;
+  src: url("/fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-weight: 700;
+  src: url("/fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2");
+  font-display: swap;
+}
+/* Atkinson bars its zero, and "$0.40" reads as "$Ø.4Ø": figures come from the
+ * other family, as in the app. */
+@font-face {
+  font-family: "Cifras";
+  font-weight: 400;
+  src: url("/fonts/Cifras.woff2") format("woff2");
+  font-display: swap;
+  size-adjust: 108%;
+  unicode-range: U+24, U+30-39;
+}
+@font-face {
+  font-family: "Cifras";
+  font-weight: 700;
+  src: url("/fonts/BarlowCondensed-Bold.woff2") format("woff2");
+  font-display: swap;
+  size-adjust: 108%;
+  unicode-range: U+24, U+30-39;
+}
+
+/* The tokens of the app (mobile/DESIGN.md). */
+:root {
+  color-scheme: light dark;
+  --flag: #1c4396;
+  --sun: #ffd66b;
+  --stop: #b5141b;
+  --surface: light-dark(#f7f8fb, #12151c);
+  --raised: light-dark(#ffffff, #1e222a);
+  --ink: light-dark(#191c22, #e2e4ec);
+  --ink-soft: light-dark(#434750, #c5c6cd);
+  --rule: light-dark(#c5c6cc, #434750);
+  --action: light-dark(#1c4396, #b3c5ff);
+  --thread: light-dark(#c9ced8, #333945);
+  --metro: light-dark(#c8102e, #ff6b6b);
+  --trolebus: light-dark(#0067b1, #5aadff);
+  --ecovia: light-dark(#007a55, #2fcb86);
+  --corredor: light-dark(#a1267f, #f08fd0);
+  --bus_urbano: light-dark(#b35c00, #ffb347);
+  --alimentador: light-dark(#007a94, #4fc7e0);
+  --interparroquial: light-dark(#4e3a33, #d0b3a8);
+  --on-mode: light-dark(#ffffff, #12151c);
+  --text: "Cifras", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --sign: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --edge: clamp(1.25rem, 5vw, 5rem);
+  --wide: 78rem;
+}
+
+[data-mode="metro"] {
+  --mode: var(--metro);
+}
+[data-mode="trolebus"] {
+  --mode: var(--trolebus);
+}
+[data-mode="ecovia"] {
+  --mode: var(--ecovia);
+}
+[data-mode="corredor"] {
+  --mode: var(--corredor);
+}
+[data-mode="bus_urbano"] {
+  --mode: var(--bus_urbano);
+}
+[data-mode="alimentador"] {
+  --mode: var(--alimentador);
+}
+[data-mode="interparroquial"] {
+  --mode: var(--interparroquial);
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  font: 400 1.0625rem/1.6 var(--text);
+  background: var(--surface);
+  color: var(--ink);
+  accent-color: var(--action);
+  scrollbar-color: var(--rule) var(--surface);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+main {
+  flex: 1;
+}
+::selection {
+  background: var(--sun);
+  color: #261a00;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--sign);
+  font-weight: 700;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+}
+h3 {
+  font-size: 1.625rem;
+}
+p {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+a {
+  color: var(--action);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.08em;
+}
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+svg {
+  display: block;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.num {
+  font-family: var(--sign);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wide) + 2 * var(--edge));
+  margin-inline: auto;
+  padding-inline: var(--edge);
+}
+.soft {
+  color: var(--ink-soft);
+}
+.skip {
+  position: absolute;
+  left: var(--edge);
+  top: -4rem;
+  z-index: 2;
+  padding: 0.75rem 1rem;
+  background: var(--raised);
+}
+.skip:focus {
+  top: 0.5rem;
+}
+
+/* Search: the same box on the cover and in the directory. */
+.find {
+  display: flex;
+  max-width: 34rem;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--raised);
+  overflow: hidden;
+}
+.find:focus-within {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+.find input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.9rem 1.1rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  caret-color: var(--stop);
+  font: inherit;
+}
+.find input:focus {
+  outline: 0;
+}
+.find input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+.find button {
+  padding: 0 1.4rem;
+  border: 0;
+  background: var(--flag);
+  color: #fff;
+  font: 700 1.0625rem/1 var(--text);
+  cursor: pointer;
+}
+.find button:hover {
+  background: #0f2f73;
+}
+
+/* The number or letters on the front of a bus. */
+.badge {
+  display: inline-block;
+  padding: 0.12em 0.5em 0.16em;
+  border-radius: 6px;
+  background: var(--mode);
+  color: var(--on-mode);
+  font: 600 1.125rem/1.35 var(--sign);
+  text-decoration: none;
+}
+a.badge:hover {
+  text-decoration: underline;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  padding: 0.85rem 1rem 0.85rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: baseline;
+}
+th {
+  font-weight: 700;
+}
+td.num {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.prose {
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+.prose h1 {
+  font-size: clamp(2.5rem, 1.8rem + 3vw, 4rem);
+}
+.prose h2 {
+  margin-top: 3rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.875rem;
+}
+.prose p + p,
+.prose ul {
+  margin-top: 1rem;
+}
+.prose ul {
+  max-width: 62ch;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+.prose li + li {
+  margin-top: 0.4rem;
+}
+.lead {
+  margin-top: 1rem;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}

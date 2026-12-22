@@ -1,0 +1,40 @@
+---
+/* The board behind the windshield of a bus. */
+import { nameOf, type Line } from "../lib/network";
+
+interface Props {
+  line: Line;
+  as?: "h1" | "span";
+}
+const { line, as: Name = "span" } = Astro.props;
+---
+
+<span class="sign">
+  <Name class="name">{line.badge ? line.popularName : nameOf(line)}</Name>
+  {line.sign && <span class="to">{line.sign}</span>}
+</span>
+
+<style>
+  .sign {
+    display: grid;
+    gap: 0.15em;
+    padding: 0.55em 0.9em 0.6em;
+    border: 3px solid #14161b;
+    border-radius: 10px;
+    background: #fff;
+    color: #14161b;
+    font-family: var(--sign);
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .name {
+    font-size: 1.5em;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .to {
+    font-weight: 600;
+    line-height: 1.15;
+  }
+</style>

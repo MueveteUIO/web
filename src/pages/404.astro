@@ -1,0 +1,25 @@
+---
+import Page from "../layouts/Page.astro";
+---
+
+<Page title="Esta parada no existe | MuéveteUIO" description="La página que buscas no está.">
+  <div class="wrap prose">
+    <h1>Esta parada no existe</h1>
+    <p class="lead">Puede que la línea haya cambiado de nombre. Búscala aquí:</p>
+    <form class="find" action="/lineas/" role="search">
+      <input
+        name="q"
+        type="search"
+        placeholder="Una línea o una parada"
+        aria-label="Busca una línea o una parada"
+      />
+      <button>Buscar</button>
+    </form>
+  </div>
+</Page>
+
+<style>
+  .find {
+    margin-top: 2rem;
+  }
+</style>

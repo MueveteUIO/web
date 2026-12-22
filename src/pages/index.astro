@@ -1,0 +1,336 @@
+---
+import { Image } from "astro:assets";
+import routes from "../assets/rutas.webp";
+import waiting from "../assets/viaje.webp";
+import City from "../components/City.astro";
+import Sign from "../components/Sign.astro";
+import Page from "../layouts/Page.astro";
+import { fareOn, lines, money, NEW_FARES, pathOf } from "../lib/network";
+
+const before = fareOn("bus_urbano", "2026-12-31");
+const after = fareOn("bus_urbano", NEW_FARES);
+// One bus of each company, so the wall looks like the street.
+const signs = [
+  ...new Map(
+    lines
+      .filter((l) => l.mode === "bus_urbano" && (l.sign?.length ?? 99) < 34)
+      .map((l) => [l.popularName, l]),
+  ).values(),
+].slice(0, 14);
+const urban = lines.filter((l) => l.mode === "bus_urbano").length;
+---
+
+<Page
+  cover
+  title="MuéveteUIO: Quito en bus, sin preguntar a nadie"
+  description="Di a dónde vas y te decimos qué bus tomar en Quito, cuánto cuesta y si está pasando. Metro, Trolebús, Ecovía y buses de barrio."
+>
+  <section class="cover">
+    <div class="wrap">
+      <div class="say">
+        <h1>Quito en bus, sin preguntar a nadie</h1>
+        <p>Di a dónde vas. Te decimos qué bus tomar, cuánto cuesta y si está pasando.</p>
+        <form class="find" action="/lineas/" role="search">
+          <input
+            name="q"
+            type="search"
+            placeholder="Una línea o una parada"
+            aria-label="Busca una línea o una parada"
+          />
+          <button>Buscar</button>
+        </form>
+        <p class="note">La app para Android está en pruebas.</p>
+      </div>
+      <City />
+    </div>
+  </section>
+
+  <section class="trip wrap">
+    <h2>Un viaje, de principio a fin</h2>
+    <ol>
+      <li>
+        <div>
+          <h3>Eliges</h3>
+          <p>
+            La más rápida, la más barata o la de menos buses. Con el precio exacto del día en que
+            viajas.
+          </p>
+        </div>
+        <Image
+          src={routes}
+          alt="Tres rutas de El Recreo a la Politécnica: Metro en 30 minutos por $0.45, Ecovía en 40 por $0.35 y Trolebús en 49 por $0.35, marcada «Si no pasa E1»."
+          widths={[300, 540]}
+          sizes="300px"
+        />
+      </li>
+      <li>
+        <div>
+          <h3>Esperas</h3>
+          <p>
+            Sabes dónde pararte y dónde bajarte antes de que llegue. Si el bus no aparece, te ofrece
+            otra ruta sin esa línea.
+          </p>
+        </div>
+        <Image
+          src={waiting}
+          alt="La app en la parada: «Toma Ecovía E1 en Ecovía El Recreo, espera unos 6 minutos». Debajo, «Siguiente: Bájate en Las Universidades, a 7 paradas»."
+          widths={[300, 540]}
+          sizes="300px"
+        />
+      </li>
+      <li>
+        <div>
+          <h3>Llegas</h3>
+          <p>
+            La hora de llegada se corrige con tu avance real, no con el horario. Y cada viaje mejora
+            el siguiente.
+          </p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="fare">
+    <div class="wrap">
+      <h2>Desde el 1 de enero de 2027, el pasaje es {money(after.full)}</h2>
+      <div>
+        <p>
+          Hasta el 31 de diciembre cuesta {money(before.full)}. Para estudiantes y tercera edad pasa
+          de {money(before.reduced)} a {money(after.reduced)}. La app calcula cada viaje con la
+          tarifa de ese día.
+        </p>
+        <p>
+          <a href="/tarifas/">Todas las tarifas y lo que falta por confirmar</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wall wrap">
+    <h2>{urban} líneas de barrio, como dice el letrero</h2>
+    <ul>
+      {signs.map((line) => (
+        <li>
+          <a href={pathOf(line)}>
+            <Sign line={line} />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p>
+      <a href="/lineas/">Ver las {lines.length} líneas</a>
+    </p>
+  </section>
+
+  <section class="honest wrap">
+    <h2>Lo que no sabemos, lo decimos</h2>
+    <div>
+      <p>
+        Ningún bus de Quito comparte su GPS. Por eso los tiempos son estimaciones, y las líneas que
+        nadie ha verificado en la calle lo dicen.
+      </p>
+      <p>
+        «Está pasando» sale de lo que avisan otros pasajeros. Uno solo no basta: hacen falta dos
+        para decir que una línea no pasa.
+      </p>
+      <p>
+        No hay cuentas ni anuncios. <a href="/privacidad/">Qué sale de tu teléfono y qué no.</a>
+      </p>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .cover {
+    position: relative;
+    overflow: hidden;
+    background: var(--flag);
+    color: #fff;
+  }
+  .cover .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2rem;
+    height: max(100svh, 40rem);
+    max-height: 64rem;
+  }
+  .cover :global(.city) {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  .say {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    align-content: center;
+    gap: 1.5rem;
+    padding-top: 6rem;
+  }
+  .say p {
+    max-width: 30rem;
+    font-size: 1.25rem;
+    line-height: 1.45;
+  }
+  .say .note {
+    font-size: 1rem;
+    color: #dce4fa;
+  }
+  .say .find {
+    color-scheme: light;
+    border-color: #fff;
+  }
+  .say .find button {
+    background: var(--sun);
+    color: #261a00;
+  }
+  .say .find button:hover {
+    background: #ffe6a6;
+  }
+  .say .find:focus-within {
+    outline-color: var(--sun);
+  }
+
+  section.wrap,
+  .fare {
+    margin-top: clamp(4.5rem, 10vw, 9rem);
+  }
+
+  /* The three moments hang from one line, like stops. */
+  .trip ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 clamp(1.5rem, 4vw, 4rem);
+    margin-top: 3rem;
+  }
+  .trip li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 1.75rem;
+    padding-top: 3rem;
+  }
+  .trip li::before {
+    content: "";
+    position: absolute;
+    top: 0.55rem;
+    left: 0;
+    right: calc(-1 * clamp(1.5rem, 4vw, 4rem));
+    height: 0.4rem;
+    background: var(--action);
+  }
+  .trip li:last-child::before {
+    display: none;
+  }
+  .trip li::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0.36rem solid var(--action);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+  .trip li:last-child::after {
+    border-color: var(--action);
+    background: var(--stop);
+  }
+  .trip h3 {
+    margin-bottom: 0.5rem;
+  }
+  .trip img {
+    width: min(100%, 18.75rem);
+    aspect-ratio: 3 / 5;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid var(--rule);
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+  }
+
+  .fare {
+    background: var(--sun);
+    color: #261a00;
+  }
+  .fare .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 2rem 4rem;
+    align-items: end;
+    padding-block: clamp(3rem, 7vw, 6rem);
+  }
+  .fare h2 {
+    font-size: clamp(2.5rem, 1.6rem + 4vw, 4.75rem);
+  }
+  .fare p + p {
+    margin-top: 1rem;
+  }
+  .fare a {
+    color: inherit;
+  }
+
+  .wall ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-block: 2.5rem 2rem;
+  }
+  .wall li a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 10px;
+  }
+  .wall li a:hover {
+    translate: 0 -2px;
+  }
+
+  .honest {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 1.5rem 4rem;
+  }
+  .honest p + p {
+    margin-top: 1.1rem;
+  }
+
+  @media (max-width: 56rem) {
+    .cover .wrap {
+      grid-template-columns: 1fr;
+      height: auto;
+      max-height: none;
+      gap: 1rem;
+    }
+    .say {
+      padding-top: 7.5rem;
+    }
+    .cover :global(.city) {
+      height: auto;
+      aspect-ratio: 290 / 430;
+      max-height: 90svh;
+    }
+    .fare .wrap,
+    .honest {
+      grid-template-columns: 1fr;
+    }
+    .wall li:nth-child(n + 8) {
+      display: none;
+    }
+    .trip ol {
+      grid-template-columns: 1fr;
+    }
+    .trip li {
+      padding: 0 0 3rem 3rem;
+    }
+    .trip li::before {
+      top: 0.75rem;
+      right: auto;
+      bottom: -0.75rem;
+      left: 0.55rem;
+      width: 0.4rem;
+      height: auto;
+    }
+  }
+</style>

@@ -1,0 +1,163 @@
+---
+import "../styles/site.css";
+import Mark from "../components/mark.svg";
+import { meta } from "../lib/network";
+
+interface Props {
+  title: string;
+  description: string;
+  /** The cover paints its own header. */
+  cover?: boolean;
+}
+const { title, description, cover = false } = Astro.props;
+const address = Astro.site && new URL(Astro.url.pathname, Astro.site);
+const nav = [
+  ["/lineas/", "Líneas"],
+  ["/tarifas/", "Tarifas"],
+] as const;
+---
+
+<!doctype html>
+<html lang="es-EC">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="es_EC" />
+    <meta property="og:type" content="website" />
+    {address && <link rel="canonical" href={address} />}
+    {address && <meta property="og:image" content={new URL("/portada.png", Astro.site)} />}
+    <meta name="theme-color" content="#1c4396" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/fonts/BarlowCondensed-Bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+  <body>
+    <a class="skip" href="#contenido">
+      Ir al contenido
+    </a>
+    <header class:list={["top", { cover }]}>
+      <div class="wrap">
+        <a class="home" href="/">
+          <Mark width="56" height="45" aria-hidden="true" />
+          <span>MuéveteUIO</span>
+        </a>
+        <nav aria-label="Principal">
+          {nav.map(([href, label]) => (
+            <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="contenido">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <nav aria-label="Pie">
+          <a href="/lineas/">Líneas</a>
+          <a href="/tarifas/">Tarifas</a>
+          <a href="/privacidad/">Privacidad</a>
+          <a href="https://github.com/MueveteUIO/database/issues/new/choose">Corregir una ruta</a>
+          <a href="https://github.com/MueveteUIO">Código</a>
+        </nav>
+        <p>
+          Proyecto independiente: no pertenece al Municipio de Quito ni a ningún operador. Red al{" "}
+          <time datetime={meta.generatedAt}>
+            {new Date(meta.generatedAt).toLocaleDateString("es-EC", {
+              dateStyle: "long",
+              timeZone: "UTC",
+            })}
+          </time>
+          , con datos de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL).
+        </p>
+        <p>© 2026 MuéveteUIO. Todos los derechos reservados.</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .top {
+    background: var(--flag);
+    color: #fff;
+  }
+  .top .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1rem;
+  }
+  .top.cover {
+    position: absolute;
+    z-index: 2;
+    width: 100%;
+    background: none;
+  }
+  .top a {
+    color: #fff;
+  }
+  .top :focus-visible {
+    outline-color: var(--sun);
+  }
+  .home {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font: 700 1.75rem/1 var(--sign);
+    text-decoration: none;
+  }
+  .top nav {
+    display: flex;
+    gap: clamp(1rem, 4vw, 1.75rem);
+  }
+  @media (max-width: 30rem) {
+    .home {
+      gap: 0.5rem;
+      font-size: 1.5rem;
+    }
+    .home svg {
+      width: 2.75rem;
+      height: auto;
+    }
+  }
+  .top nav a {
+    padding-block: 0.75rem;
+    text-decoration-color: transparent;
+  }
+  .top nav a:hover,
+  .top nav a[aria-current] {
+    text-decoration-color: currentColor;
+  }
+  footer {
+    margin-top: clamp(4rem, 10vw, 8rem);
+    border-top: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+  footer .wrap {
+    display: grid;
+    gap: 1rem;
+    padding-block: 2.5rem 3rem;
+  }
+  footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+  }
+  footer nav a {
+    padding-block: 0.65rem;
+    color: var(--ink);
+  }
+</style>

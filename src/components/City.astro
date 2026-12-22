@@ -1,0 +1,99 @@
+---
+/* Quito drawn by its own transport, hanging from the equator where it really
+ * is: the sun of the mark sits on latitude 0, over the Mitad del Mundo. */
+import { draw, x } from "../lib/map";
+import { isTrunk, lines } from "../lib/network";
+
+const drawn = lines.filter((l) => l.shape);
+const streets = drawn.filter((l) => !isTrunk(l)).map((l) => draw(l.shape!, 0.45));
+const trunk = drawn.filter(isTrunk).map((l) => ({ mode: l.mode, d: draw(l.shape!, 0.25) }));
+const sun = x(-78.4558);
+---
+
+<svg class="city" viewBox="0 -45 290 430" aria-hidden="true">
+  <g class="sun">
+    <path d={`M${sun - 30} -1.6a30 30 0 0 1 60 0z`}></path>
+    <path d={`M${sun - 30} 1.6a30 30 0 0 0 60 0z`}></path>
+  </g>
+  <path class="equator" d="M-3000 0H3000"></path>
+  <g class="streets">
+    {streets.map((d) => (
+      <path d={d} />
+    ))}
+  </g>
+  <g class="trunk">
+    {trunk.map(({ mode, d }) => (
+      <g data-mode={mode}>
+        <path class="edge" pathLength="1" d={d} />
+        <path pathLength="1" d={d} />
+      </g>
+    ))}
+  </g>
+  <text x={sun + 36} y="-4">
+    Latitud 0°
+  </text>
+</svg>
+
+<style>
+  .city {
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sun {
+    fill: var(--sun);
+  }
+  .equator {
+    stroke: #fff;
+    stroke-opacity: 0.45;
+    stroke-width: 0.6;
+  }
+  .streets {
+    stroke: #fff;
+    stroke-opacity: 0.32;
+    stroke-width: 0.55;
+  }
+  .trunk {
+    stroke: #fff;
+    stroke-width: 1.7;
+  }
+  .trunk .edge {
+    stroke: var(--flag);
+    stroke-width: 3.1;
+  }
+  .trunk [data-mode="metro"] {
+    stroke-width: 2.8;
+  }
+  .trunk [data-mode="metro"] .edge {
+    stroke-width: 4.4;
+  }
+  text {
+    fill: #fff;
+    font: 600 8px var(--sign);
+  }
+  /* The one authored moment: the lines arrive, as if the day began. */
+  @media (prefers-reduced-motion: no-preference) {
+    .trunk path {
+      stroke-dasharray: 1;
+      animation: arrive 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .sun {
+      transform-origin: 50% 0;
+      animation: rise 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+  @keyframes arrive {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(18px);
+    }
+  }
+</style>

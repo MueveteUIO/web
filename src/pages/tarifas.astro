@@ -1,0 +1,118 @@
+---
+import Page from "../layouts/Page.astro";
+import { fareOn, modes, money, NEW_FARES } from "../lib/network";
+
+const rows = modes.map((mode) => ({
+  mode,
+  before: fareOn(mode.id, "2026-12-31"),
+  after: fareOn(mode.id, NEW_FARES),
+}));
+---
+
+<Page
+  title="Cuánto cuesta el bus en Quito desde enero de 2027 | MuéveteUIO"
+  description="El pasaje urbano pasa de $0.35 a $0.40 el 1 de enero de 2027. Tarifas por sistema, tarifa reducida y lo que falta por confirmar."
+>
+  <article class="wrap prose">
+    <h1>Cuánto cuesta moverse</h1>
+    <p class="lead">
+      El Concejo Metropolitano aprobó el 8 de septiembre de 2026 subir el pasaje urbano. La nueva
+      tarifa rige desde el 1 de enero de 2027.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Sistema</th>
+          <th scope="col">En 2026</th>
+          <th scope="col">En 2027</th>
+          <th scope="col">Reducida en 2027</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ mode, before, after }) => (
+          <tr>
+            <th scope="row">{mode.name}</th>
+            <td class="num">{money(before.full)}</td>
+            <td class="num">
+              {money(after.full)}
+              {after.confirmed === false && <small>por confirmar</small>}
+            </td>
+            <td class="num">{money(after.reduced)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h2>Quién paga la reducida</h2>
+    <p>Estudiantes y mayores de 65 años pagan la mitad.</p>
+
+    <h2>Transbordos</h2>
+    <p>
+      Entre Trolebús, Ecovía y sus alimentadores pagas una sola vez si cambias dentro de una
+      estación. El Metro y los buses de barrio se pagan aparte.
+    </p>
+
+    <h2>Lo que falta por confirmar</h2>
+    <ul>
+      <li>
+        La tarifa del Metro para 2027. No hay una fuente que la confirme; mostramos la que rige en
+        2026.
+      </li>
+      <li>
+        La tarifa para personas con discapacidad. Los medios se contradicen y el tema está en la
+        Corte Constitucional.
+      </li>
+      <li>Los pasajes a los valles, que cambian según la distancia: entre $0.40 y $0.75.</li>
+      <li>
+        Los futuros buses eléctricos. El borrador de julio decía $0.45, y no sabemos si quedó en el
+        texto aprobado.
+      </li>
+    </ul>
+
+    <h2>De dónde sale esto</h2>
+    <ul>
+      <li>
+        <a href="https://www.lahora.com.ec/quito/pese-a-incumplimientos-y-retrasos-de-transportistas-municipio-confirma-subida-de-pasaje-el-1-de-enero-20261211-0034.html">
+          La Hora, 11 de diciembre de 2026
+        </a>
+      </li>
+      <li>
+        <a href="https://www.extra.ec/noticia/quito/pasaje-bus-quito-subira-0-40-enero-2027-asi-funcionara-aumento-162240.html">
+          Extra: cómo funcionará el aumento
+        </a>
+      </li>
+      <li>
+        <a href="https://www.expreso.ec/quito/alza-pasaje-quito-trae-nuevos-controles-tecnologia-operadoras-buses-295623.html">
+          Expreso: nuevos controles a las operadoras
+        </a>
+      </li>
+    </ul>
+    <p>Todavía no hemos leído el texto oficial de la ordenanza, solo lo que publicó la prensa.</p>
+  </article>
+</Page>
+
+<style>
+  table {
+    max-width: 48rem;
+    margin-top: 2.5rem;
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+  small {
+    display: block;
+    color: var(--ink-soft);
+    font: 400 0.9375rem/1.3 var(--text);
+  }
+  @media (max-width: 30rem) {
+    th,
+    td {
+      padding-right: 0.6rem;
+    }
+    th {
+      font-size: 0.9375rem;
+      line-height: 1.3;
+    }
+  }
+</style>

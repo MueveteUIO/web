@@ -1,0 +1,124 @@
+import raw from "../../data/transit_uio.json";
+
+export type Mode =
+  "metro" | "trolebus" | "ecovia" | "corredor" | "alimentador" | "bus_urbano" | "interparroquial";
+
+interface Span {
+  start: string;
+  end: string;
+}
+
+export interface Line {
+  id: string;
+  code: string;
+  mode: Mode;
+  operator: string;
+  popularName?: string;
+  badge?: string;
+  sign?: string;
+  stopIds: string[];
+  oneWay: boolean;
+  shape?: [number, number][];
+  shapeInferred?: boolean;
+  headwayMin: { peak: number; offPeak: number };
+  schedule: { weekday?: Span; saturday?: Span; sunday?: Span };
+  verified: boolean;
+  lastVerified: string;
+}
+
+export interface Stop {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  parish?: string;
+}
+
+export interface Fare {
+  mode: Mode;
+  full: number;
+  reduced: number;
+  confirmed?: boolean;
+  validFrom?: string;
+  validUntil?: string;
+}
+
+const data = raw as unknown as {
+  meta: { version: string; generatedAt: string };
+  lines: Line[];
+  stops: Stop[];
+  fares: Fare[];
+};
+
+export const { meta, fares } = data;
+
+/** In the order a rider thinks of them, with the name the city uses. */
+export const modes: { id: Mode; name: string; plural: string }[] = [
+  { id: "metro", name: "Metro", plural: "Metro" },
+  { id: "trolebus", name: "Trolebús", plural: "Trolebús" },
+  { id: "ecovia", name: "Ecovía", plural: "Ecovía" },
+  { id: "corredor", name: "Corredor", plural: "Corredores" },
+  { id: "alimentador", name: "Alimentador", plural: "Alimentadores" },
+  { id: "bus_urbano", name: "Bus urbano", plural: "Buses urbanos" },
+  { id: "interparroquial", name: "Interparroquial", plural: "A los valles" },
+];
+const order = new Map(modes.map((m, i) => [m.id, i]));
+
+export const modeOf = (line: Line) => modes.find((m) => m.id === line.mode)!;
+
+/** The four systems with their own lanes: the skeleton of the city. */
+export const isTrunk = (line: Line) =>
+  ["metro", "trolebus", "ecovia", "corredor"].includes(line.mode);
+
+const letters = new Intl.Collator("es", { numeric: true });
+
+/** What a rider calls it: "Águila Dorada Roldós", "Ecovía E1". */
+export const nameOf = (line: Line) => line.badge ?? `${line.popularName} ${line.code}`;
+
+export const lines = [...data.lines].sort(
+  (a, b) => order.get(a.mode)! - order.get(b.mode)! || letters.compare(nameOf(a), nameOf(b)),
+);
+
+export const pathOf = (line: Line) => `/lineas/${line.id.replaceAll("_", "-")}/`;
+
+/** OpenStreetMap's shorthand in plain Spanish. The same rules as the app
+ * (`Stop.readableName`). */
+function readable({ name, parish }: Stop): string {
+  const unnamed = /^Parada s\/n\s*(?:[–-]\s*(.+))?$/i.exec(name);
+  if (unnamed || /^(NA|\d+)$/.test(name)) {
+    const where = unnamed?.[1] ?? parish;
+    return where ? `Parada en ${where}` : "Parada sin nombre";
+  }
+  const toward = { N: "norte", S: "sur", E: "este", O: "oeste" };
+  return name
+    .replace(/^De (?=(Las|Los|La) )/, "")
+    .replace(/\s+[NSEO]-([NSEO])$/, (_, to: keyof typeof toward) => ` hacia el ${toward[to]}`);
+}
+
+const stopById = new Map(data.stops.map((s) => [s.id, { ...s, name: readable(s) }]));
+export const stopsOf = (line: Line) => line.stopIds.map((id) => stopById.get(id)!);
+
+const linesByStop = Map.groupBy(
+  lines.flatMap((line) => line.stopIds.map((stop) => ({ line, stop }))),
+  (pair) => pair.stop,
+);
+export const connections = (stop: Stop, except: Line) => [
+  ...new Set((linesByStop.get(stop.id) ?? []).map((p) => p.line).filter((l) => l.id !== except.id)),
+];
+
+export const NEW_FARES = "2027-01-01";
+
+/** The fare in force on a day (`YYYY-MM-DD`). */
+export const fareOn = (mode: Mode, day: string) =>
+  fares.find(
+    (f) => f.mode === mode && (f.validFrom ?? "0") <= day && day <= (f.validUntil ?? "9999-12-31"),
+  )!;
+
+export const money = (usd: number) => `$${usd.toFixed(2)}`;
+
+/** No accents, no capitals: "la marin" finds "La Marín". */
+export const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
