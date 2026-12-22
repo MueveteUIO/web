@@ -8,7 +8,18 @@ COPY . .
 ARG SITE_URL=
 RUN npm run build
 
+# Caddy as released, built again with today's Go and these two libraries: the
+# published binary still carries versions with known holes. When the image scan
+# passes without a --replace, delete it.
+FROM --platform=$BUILDPLATFORM caddy:2.11-builder-alpine AS server
+ARG TARGETOS TARGETARCH
+RUN GOOS=$TARGETOS GOARCH=$TARGETARCH xcaddy build \
+	--replace golang.org/x/net=golang.org/x/net@v0.64.0 \
+	--replace github.com/klauspost/compress=github.com/klauspost/compress@v1.20.2
+
 FROM caddy:2.11-alpine
+RUN apk upgrade --no-cache
+COPY --from=server /usr/bin/caddy /usr/bin/caddy
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /web/dist /srv
 RUN caddy validate --config /etc/caddy/Caddyfile
