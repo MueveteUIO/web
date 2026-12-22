@@ -1,5 +1,5 @@
 # The pages are the same for every platform: build them once, natively.
-FROM --platform=$BUILDPLATFORM node:24-alpine AS build
+FROM --platform=$BUILDPLATFORM node:25-alpine AS build
 WORKDIR /web
 ENV ASTRO_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
