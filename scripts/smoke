@@ -4,7 +4,8 @@ set -euo pipefail
 url=${1:-http://localhost:8080}
 
 expect() { # expect <what> <path> <text in headers or body>
-  curl -s --compressed -i "$url$2" | tr -d '\r' | grep -qF -- "$3" ||
+  # Not grep -q: it leaves at the first match and pipefail blames curl.
+  curl -s --compressed -i "$url$2" | tr -d '\r' | grep -F -- "$3" >/dev/null ||
     { echo "✗ $1: $2 has no «$3»" >&2; exit 1; }
   echo "✓ $1"
 }
