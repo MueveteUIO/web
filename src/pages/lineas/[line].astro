@@ -1,16 +1,16 @@
 ---
 import Sign from "../../components/Sign.astro";
+import Stops from "../../components/Stops.astro";
 import Page from "../../layouts/Page.astro";
 import { draw, frame, x, y } from "../../lib/map";
 import {
-  connections,
   fareOn,
   lines,
   modeOf,
   money,
-  nameOf,
   NEW_FARES,
   pathOf,
+  returnStopsOf,
   stopsOf,
   type Line,
 } from "../../lib/network";
@@ -21,8 +21,9 @@ export const getStaticPaths = () =>
 const { line } = Astro.props as { line: Line };
 const mode = modeOf(line);
 const stops = stopsOf(line);
+const back = returnStopsOf(line);
 const shape = line.shape ?? stops.map((s) => [s.lat, s.lng] as [number, number]);
-const view = frame(shape);
+const view = frame([...shape, ...(line.returnShape ?? [])]);
 const dot = view.side / 100;
 const name = line.badge ? `${line.popularName} ${line.code}` : `${mode.name} ${line.code}`;
 const [before, after] = [fareOn(line.mode, "2026-12-31"), fareOn(line.mode, NEW_FARES)];
@@ -47,6 +48,9 @@ const about = line.verified ? "" : "~";
       aria-label={`Recorrido de ${stops[0]!.name} a ${stops.at(-1)!.name}`}
     >
       <image href="/red.svg" x="0" y="-45" width="290" height="430" />
+      {line.returnShape && (
+        <path class="back" d={draw(line.returnShape, view.side / 1500)} stroke-width={dot * 0.6} />
+      )}
       <path d={draw(shape, view.side / 1500)} stroke-width={dot * 1.1}></path>
       {stops.map((s) => (
         <circle
@@ -102,28 +106,17 @@ const about = line.verified ? "" : "~";
         </p>
       )}
 
-      <h2>{stops.length} paradas</h2>
-      <ol class="stops">
-        {stops.map((stop) => {
-          const others = connections(stop, line);
-          return (
-            <li>
-              <span>{stop.name}</span>
-              {others.length > 0 && (
-                <span class="others">
-                  {others.slice(0, 5).map((o) => (
-                    <a class="badge" data-mode={o.mode} href={pathOf(o)}>
-                      {o.badge ? nameOf(o) : o.code}
-                    </a>
-                  ))}
-                  {others.length > 5 && <span class="soft">y {others.length - 5} más</span>}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      {!line.oneWay && (
+      <h2>{back.length > 0 ? `${stops.length} paradas de ida` : `${stops.length} paradas`}</h2>
+      <Stops line={line} stops={stops} />
+      {back.length > 0 && (
+        <details>
+          <summary>
+            <h2>{back.length} paradas de regreso</h2>
+          </summary>
+          <Stops line={line} stops={back} />
+        </details>
+      )}
+      {!line.oneWay && back.length === 0 && (
         <p class="soft">
           Regresa por las mismas paradas, con cambios donde las calles son de una vía.
         </p>
@@ -157,6 +150,9 @@ const about = line.verified ? "" : "~";
     stroke: var(--mode);
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .map .back {
+    stroke-opacity: 0.6;
   }
   .map circle {
     fill: var(--raised);
@@ -198,46 +194,12 @@ const about = line.verified ? "" : "~";
     margin-block: 3rem 1.25rem;
     font-size: 2rem;
   }
-  .stops {
-    margin-bottom: 1.5rem;
+  summary {
+    margin-block: 2rem 1.25rem;
+    cursor: pointer;
   }
-  .stops li {
-    position: relative;
-    display: grid;
-    gap: 0.4rem;
-    padding: 0 0 1.15rem 2.25rem;
-  }
-  .stops li::before {
-    content: "";
-    position: absolute;
-    top: 0.8rem;
-    bottom: -0.8rem;
-    left: 0.5rem;
-    width: 0.3rem;
-    background: var(--mode);
-  }
-  .stops li:last-child::before {
-    display: none;
-  }
-  .stops li::after {
-    content: "";
-    position: absolute;
-    top: 0.3rem;
-    left: 0.1rem;
-    width: 1.1rem;
-    height: 1.1rem;
-    border: 0.25rem solid var(--mode);
-    border-radius: 50%;
-    background: var(--surface);
-  }
-  .others {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    align-items: baseline;
-  }
-  .others .badge {
-    font-size: 1rem;
+  summary h2 {
+    display: inline;
   }
   @media (max-width: 56rem) {
     article {
