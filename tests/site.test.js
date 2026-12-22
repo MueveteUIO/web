@@ -15,10 +15,12 @@ const pageOf = (line) => page(`lineas/${line.id.replaceAll("_", "-")}/index.html
 
 test("every line has a page with all its stops", () => {
   for (const line of network.lines) {
-    const stops = pageOf(line)
-      .match(/<ol class="stops"[\s\S]*?<\/ol>/)[0]
-      .match(/<li/g);
-    assert.equal(stops.length, line.stopIds.length, line.id);
+    const lists = pageOf(line).match(/<ol class="stops"[\s\S]*?<\/ol>/g);
+    assert.deepEqual(
+      lists.map((list) => list.match(/<li/g).length),
+      [line.stopIds, line.returnStopIds].filter(Boolean).map((ids) => ids.length),
+      line.id,
+    );
   }
 });
 

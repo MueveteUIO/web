@@ -17,8 +17,11 @@ export interface Line {
   badge?: string;
   sign?: string;
   stopIds: string[];
+  /** The way back, when it is known apart. */
+  returnStopIds?: string[];
   oneWay: boolean;
   shape?: [number, number][];
+  returnShape?: [number, number][];
   shapeInferred?: boolean;
   headwayMin: { peak: number; offPeak: number };
   schedule: { weekday?: Span; saturday?: Span; sunday?: Span };
@@ -96,10 +99,14 @@ function readable({ name, parish }: Stop): string {
 }
 
 const stopById = new Map(data.stops.map((s) => [s.id, { ...s, name: readable(s) }]));
-export const stopsOf = (line: Line) => line.stopIds.map((id) => stopById.get(id)!);
+const named = (ids: string[]) => ids.map((id) => stopById.get(id)!);
+export const stopsOf = (line: Line) => named(line.stopIds);
+export const returnStopsOf = (line: Line) => named(line.returnStopIds ?? []);
 
 const linesByStop = Map.groupBy(
-  lines.flatMap((line) => line.stopIds.map((stop) => ({ line, stop }))),
+  lines.flatMap((line) =>
+    [...line.stopIds, ...(line.returnStopIds ?? [])].map((stop) => ({ line, stop })),
+  ),
   (pair) => pair.stop,
 );
 export const connections = (stop: Stop, except: Line) => [

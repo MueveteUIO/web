@@ -1,0 +1,75 @@
+---
+/* The stops of a line in the order it passes, each with what else stops there. */
+import { connections, nameOf, pathOf, type Line, type Stop } from "../lib/network";
+
+interface Props {
+  line: Line;
+  stops: Stop[];
+}
+const { line, stops } = Astro.props;
+---
+
+<ol class="stops">
+  {stops.map((stop) => {
+    const others = connections(stop, line);
+    return (
+      <li>
+        <span>{stop.name}</span>
+        {others.length > 0 && (
+          <span class="others">
+            {others.slice(0, 5).map((o) => (
+              <a class="badge" data-mode={o.mode} href={pathOf(o)}>
+                {o.badge ? nameOf(o) : o.code}
+              </a>
+            ))}
+            {others.length > 5 && <span class="soft">y {others.length - 5} más</span>}
+          </span>
+        )}
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .stops {
+    margin-bottom: 1.5rem;
+  }
+  .stops li {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    padding: 0 0 1.15rem 2.25rem;
+  }
+  .stops li::before {
+    content: "";
+    position: absolute;
+    top: 0.8rem;
+    bottom: -0.8rem;
+    left: 0.5rem;
+    width: 0.3rem;
+    background: var(--mode);
+  }
+  .stops li:last-child::before {
+    display: none;
+  }
+  .stops li::after {
+    content: "";
+    position: absolute;
+    top: 0.3rem;
+    left: 0.1rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 0.25rem solid var(--mode);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+  .others {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: baseline;
+  }
+  .others .badge {
+    font-size: 1rem;
+  }
+</style>

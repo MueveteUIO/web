@@ -1,6 +1,6 @@
 ---
 import Page from "../../layouts/Page.astro";
-import { fold, lines, modes, nameOf, pathOf, stopsOf } from "../../lib/network";
+import { fold, lines, modes, nameOf, pathOf, returnStopsOf, stopsOf } from "../../lib/network";
 
 const groups = modes.map((mode) => ({ mode, lines: lines.filter((l) => l.mode === mode.id) }));
 ---
@@ -36,7 +36,7 @@ const groups = modes.map((mode) => ({ mode, lines: lines.filter((l) => l.mode ==
                   line.popularName,
                   line.operator,
                   line.sign,
-                  ...new Set(stopsOf(line).map((s) => s.name)),
+                  ...new Set([...stopsOf(line), ...returnStopsOf(line)].map((s) => s.name)),
                 ].join(" "),
               )}
             >
