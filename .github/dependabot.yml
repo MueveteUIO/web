@@ -8,8 +8,13 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
+    # Node 25 never became a long-term release.
+    ignore: [{ dependency-name: node, versions: ["25.x"] }]
     cooldown: { default-days: 7 }
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    groups: { npm: { patterns: ["*"], update-types: [minor, patch] } }
+    # @astrojs/check asks for TypeScript 5 or 6.
+    ignore: [{ dependency-name: typescript, versions: [">=7"] }]
     cooldown: { default-days: 7 }
