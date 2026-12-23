@@ -30,6 +30,9 @@ scripts/smoke http://localhost:8080
 
 - **Los datos vienen de `database`.** `scripts/sync_network` los copia; aquí no
   se corrige una ruta ni una tarifa.
+- **`data/universities.json` lo calcula la app**, con su mismo motor de rutas:
+  `tool/universities` en `mobile`. Hay que repetirlo cuando cambia la red; un
+  test avisa si quedó viejo.
 - **Lo que no está confirmado lo dice.** Los tests lo exigen en cada página.
 - **Nada de otros servidores**: ni fuentes, ni métricas, ni mapas. La política de
   contenido lo bloquea.

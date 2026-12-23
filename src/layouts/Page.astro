@@ -14,6 +14,7 @@ const address = Astro.site && new URL(Astro.url.pathname, Astro.site);
 const nav = [
   ["/lineas/", "Líneas"],
   ["/tarifas/", "Tarifas"],
+  ["/universidades/", "Universidades"],
 ] as const;
 ---
 
@@ -67,6 +68,7 @@ const nav = [
         <nav aria-label="Pie">
           <a href="/lineas/">Líneas</a>
           <a href="/tarifas/">Tarifas</a>
+          <a href="/universidades/">Universidades</a>
           <a href="/privacidad/">Privacidad</a>
           <a href="https://github.com/MueveteUIO/database/issues/new/choose">Corregir una ruta</a>
           <a href="https://github.com/MueveteUIO">Código</a>
@@ -130,6 +132,12 @@ const nav = [
     .home svg {
       width: 2.75rem;
       height: auto;
+    }
+  }
+  /* A phone has room for two; the third is also at the foot. */
+  @media (max-width: 34rem) {
+    .top nav a:nth-child(3) {
+      display: none;
     }
   }
   .top nav a {

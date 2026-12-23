@@ -1,0 +1,176 @@
+---
+import Bands from "../../components/Bands.astro";
+import Reach from "../../components/Reach.astro";
+import Page from "../../layouts/Page.astro";
+import { fareOn, money, nameOf, NEW_FARES, pathOf as lineOf } from "../../lib/network";
+import { steps, universities, within, type University } from "../../lib/universities";
+
+export const getStaticPaths = () =>
+  universities.map((university) => ({
+    params: { university: university.id },
+    props: { university },
+  }));
+
+const { university } = Astro.props as { university: University };
+const { short, name } = university;
+const near = within(university, 45).length;
+const fare = fareOn("bus_urbano", NEW_FARES).full;
+const groups = [...steps, Infinity].map((limit, i) => ({
+  limit,
+  places: university.neighbourhoods.filter(({ ways: [first] }) => {
+    const { minutes } = first!;
+    return minutes <= limit && minutes > (steps[i - 1] ?? 0);
+  }),
+}));
+---
+
+<Page
+  title={`Dónde vivir si estudias en la ${short}: barrios, minutos y pasaje | MuéveteUIO`}
+  description={`A qué barrios de Quito y los valles llegas en bus desde la ${short} (${name}), en cuántos minutos, con qué líneas y por cuánto.`}
+>
+  <article class="wrap">
+    <h1>Dónde vivir si estudias en la {short}</h1>
+    <div class="map">
+      <Reach from={university} />
+      <Bands />
+    </div>
+    <div>
+      <p class="lead">
+        {near === 1 ? "Un barrio queda" : `${near} barrios quedan`} a 45 minutos o menos en bus, con
+        la caminata y la espera.
+      </p>
+      <p>
+        Con un pasaje de {money(fare)}, ir y volver 20 días cuesta {money(fare * 40)} al mes. La{" "}
+        <a href="/tarifas/#reducida">tarifa reducida</a> todavía no cubre a la universidad.
+      </p>
+      {groups.map(
+        ({ limit, places }) =>
+          places.length > 0 && (
+            <section>
+              <h2>
+                {limit === Infinity ? (
+                  "Más de una hora"
+                ) : (
+                  <>
+                    <span class="swatch" data-minutes={limit} />
+                    Hasta {limit} minutos
+                  </>
+                )}
+              </h2>
+              <ul>
+                {places.map(({ name, ways }) => (
+                  <li>
+                    <h3>{name}</h3>
+                    {ways.map((way) => (
+                      <p>
+                        <span class="num">{way.minutes} min</span>
+                        <span class="num">{way.lines.length > 0 && money(way.fare)}</span>
+                        <span class="by">
+                          {way.lines.length > 0
+                            ? way.lines.map((line) => (
+                                <a class="badge" data-mode={line.mode} href={lineOf(line)}>
+                                  {line.mode === "metro" ? "Metro" : nameOf(line)}
+                                </a>
+                              ))
+                            : "a pie"}
+                        </span>
+                      </p>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ),
+      )}
+      <p class="soft">
+        Son estimaciones para salir un martes a las 17:00, con los pasajes de 2027. Donde hay dos
+        opciones, la primera es la más rápida y la segunda, la más barata. Esto compara buses: de
+        arriendos y seguridad no sabemos nada.
+      </p>
+      <p>
+        <a href="/universidades/">Otras universidades</a>
+      </p>
+    </div>
+  </article>
+</Page>
+
+<style>
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+    align-items: start;
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+  }
+  h1 {
+    grid-column: 1 / -1;
+    font-size: clamp(2.5rem, 1.6rem + 3.4vw, 4.5rem);
+  }
+  .map {
+    position: sticky;
+    top: 1.5rem;
+    display: grid;
+    gap: 1rem;
+    max-width: calc(100svh - 6rem);
+    container-type: inline-size;
+  }
+  .lead {
+    margin: 0 0 1rem;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-block: 2.5rem 0.5rem;
+    font-size: 1.75rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 0.35rem 1.25rem;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  h3 {
+    font: 700 1.0625rem/1.5 var(--text);
+  }
+  li p {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: 4.25rem 3.25rem minmax(0, 1fr);
+    align-items: baseline;
+    max-width: none;
+  }
+  li .num {
+    font-size: 1.3125rem;
+    line-height: 1.3;
+  }
+  .by {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .by .badge {
+    font-size: 1rem;
+  }
+  section + .soft {
+    margin-block: 2rem 1rem;
+  }
+  @media (max-width: 64rem) {
+    article {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .map {
+      position: static;
+      width: 100%;
+    }
+  }
+  @media (max-width: 34rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    li p {
+      grid-column: 1;
+    }
+  }
+</style>

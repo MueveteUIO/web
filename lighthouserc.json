@@ -5,7 +5,8 @@
         "http://localhost:8080/",
         "http://localhost:8080/lineas/",
         "http://localhost:8080/lineas/eco-e1/",
-        "http://localhost:8080/tarifas/"
+        "http://localhost:8080/tarifas/",
+        "http://localhost:8080/universidades/epn/"
       ],
       "numberOfRuns": 3
     },

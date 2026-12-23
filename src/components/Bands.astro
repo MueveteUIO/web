@@ -1,0 +1,31 @@
+---
+/* What each blue means. */
+import { steps } from "../lib/universities";
+---
+
+<ul class="bands" aria-label="Minutos en bus">
+  {steps.map((minutes) => (
+    <li>
+      <span class="swatch" data-minutes={minutes} />
+      {minutes} min
+    </li>
+  ))}
+</ul>
+
+<style>
+  .bands {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 600 1.1875rem/1.4 var(--sign);
+  }
+  .bands li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+  }
+</style>
