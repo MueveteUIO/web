@@ -1,6 +1,7 @@
 ---
 import Sign from "../../components/Sign.astro";
 import Stops from "../../components/Stops.astro";
+import Stretches from "../../components/Stretches.astro";
 import Page from "../../layouts/Page.astro";
 import { draw, frame, x, y } from "../../lib/map";
 import {
@@ -8,6 +9,7 @@ import {
   lines,
   modeOf,
   money,
+  moneyRange,
   NEW_FARES,
   pathOf,
   returnStopsOf,
@@ -27,6 +29,7 @@ const view = frame([...shape, ...(line.returnShape ?? [])]);
 const dot = view.side / 100;
 const name = line.badge ? `${line.popularName} ${line.code}` : `${mode.name} ${line.code}`;
 const [before, after] = [fareOn(line.mode, "2026-12-31"), fareOn(line.mode, NEW_FARES)];
+const { sections } = line;
 const days = [
   ["Lunes a viernes", line.schedule.weekday],
   ["Sábado", line.schedule.saturday],
@@ -78,11 +81,24 @@ const about = line.verified ? "" : "~";
         </div>
         <div>
           <dt>Pasaje</dt>
-          <dd class="num">{money(after.full)}</dd>
-          {after.full !== before.full && (
-            <dd>desde el 1 de enero de 2027. Antes, {money(before.full)}.</dd>
+          {sections ? (
+            <>
+              <dd class="num">{moneyRange(sections.full.flat())}</dd>
+              <dd>
+                {sections.points.length > 1 && "según el tramo, "}desde el 1 de enero de 2027.
+                Antes,
+                {before.confirmed === false && " cerca de"} {money(before.full)}.
+              </dd>
+            </>
+          ) : (
+            <>
+              <dd class="num">{money(after.full)}</dd>
+              {after.full !== before.full && (
+                <dd>desde el 1 de enero de 2027. Antes, {money(before.full)}.</dd>
+              )}
+              {before.confirmed === false && <dd>Por confirmar</dd>}
+            </>
           )}
-          {before.confirmed === false && <dd>Por confirmar</dd>}
         </div>
         <div>
           <dt>Horario</dt>
@@ -104,6 +120,18 @@ const about = line.verified ? "" : "~";
             ¿Sabes algo distinto?
           </a>
         </p>
+      )}
+
+      {sections && sections.points.length > 1 && (
+        <>
+          <h2>Cuánto pagas en 2027</h2>
+          <Stretches sections={sections} />
+          <p class="soft note">
+            Precios del <a href={sections.source}>anexo de la ordenanza</a> que publicó Primicias.
+            El anexo nombra lugares, no paradas: cerca de un límite puede variar cinco o diez
+            centavos.
+          </p>
+        </>
       )}
 
       <h2>{back.length > 0 ? `${stops.length} paradas de ida` : `${stops.length} paradas`}</h2>
@@ -193,6 +221,9 @@ const about = line.verified ? "" : "~";
   h2 {
     margin-block: 3rem 1.25rem;
     font-size: 2rem;
+  }
+  .note {
+    margin-top: 1rem;
   }
   summary {
     margin-block: 2rem 1.25rem;

@@ -1,17 +1,21 @@
 ---
 import Page from "../layouts/Page.astro";
-import { fareOn, modes, money, NEW_FARES } from "../lib/network";
+import { fareOn, modes, money, moneyRange, nameOf, NEW_FARES, pathOf, rural } from "../lib/network";
 
-const rows = modes.map((mode) => ({
-  mode,
-  before: fareOn(mode.id, "2026-12-31"),
-  after: fareOn(mode.id, NEW_FARES),
-}));
+// The buses to the valleys have a table of their own.
+const rows = modes
+  .filter((mode) => mode.id !== "interparroquial")
+  .map((mode) => ({
+    mode,
+    before: fareOn(mode.id, "2026-12-31"),
+    after: fareOn(mode.id, NEW_FARES),
+  }));
+const span = moneyRange(rural.flatMap(({ sections }) => sections.full.flat()));
 ---
 
 <Page
   title="Cuánto cuesta el bus en Quito desde enero de 2027 | MuéveteUIO"
-  description="El pasaje urbano pasa de $0.35 a $0.40 el 1 de enero de 2027. Tarifas por sistema, tarifa reducida y lo que falta por confirmar."
+  description="El pasaje urbano pasa de $0.35 a $0.40 el 1 de enero de 2027. A los valles pagas por tramo, de $0.40 a $2.45. Tarifas por sistema y línea por línea."
 >
   <article class="wrap prose">
     <h1>Cuánto cuesta moverse</h1>
@@ -43,8 +47,36 @@ const rows = modes.map((mode) => ({
       </tbody>
     </table>
 
+    <h2>A los valles y las parroquias</h2>
+    <p>
+      Desde el 1 de enero pagas según dónde subes y dónde bajas: {span}. En la página de cada línea
+      está el precio de cada tramo.
+    </p>
+    <table class="rural">
+      <thead>
+        <tr>
+          <th scope="col">Línea</th>
+          <th scope="col">En 2027</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rural.map(({ line, sections }) => (
+          <tr>
+            <th scope="row">
+              <a href={pathOf(line)}>{line.sign}</a>
+              <small>{nameOf(line)}</small>
+            </th>
+            <td class="num">{moneyRange(sections.full.flat())}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+
     <h2>Quién paga la reducida</h2>
-    <p>Estudiantes y mayores de 65 años pagan la mitad.</p>
+    <p>
+      Estudiantes y mayores de 65 años pagan la mitad. Las personas con discapacidad pagaban $0.10 y
+      desde enero también pagan la mitad; ese cambio está en la Corte Constitucional.
+    </p>
 
     <h2>Transbordos</h2>
     <p>
@@ -59,10 +91,9 @@ const rows = modes.map((mode) => ({
         2026.
       </li>
       <li>
-        La tarifa para personas con discapacidad. Los medios se contradicen y el tema está en la
-        Corte Constitucional.
+        Cuatro líneas que no están en el anexo de tarifas: Selva Alegre, Cocotog, La Capilla y
+        Gualo.
       </li>
-      <li>Los pasajes a los valles, que cambian según la distancia: entre $0.40 y $0.75.</li>
       <li>
         Los futuros buses eléctricos. El borrador de julio decía $0.45, y no sabemos si quedó en el
         texto aprobado.
@@ -77,6 +108,14 @@ const rows = modes.map((mode) => ({
         </a>
       </li>
       <li>
+        <a href={rural[0]!.sections.source}>Anexo de tarifas rurales, publicado por Primicias</a>
+      </li>
+      <li>
+        <a href="https://ecuadorchequea.com/pasaje-personas-con-discapacidad-pagaran-doble-2027-verificacion-cierto-movilidad-quito/">
+          Ecuador Chequea: la tarifa para personas con discapacidad
+        </a>
+      </li>
+      <li>
         <a href="https://www.extra.ec/noticia/quito/pasaje-bus-quito-subira-0-40-enero-2027-asi-funcionara-aumento-162240.html">
           Extra: cómo funcionará el aumento
         </a>
@@ -87,7 +126,10 @@ const rows = modes.map((mode) => ({
         </a>
       </li>
     </ul>
-    <p>Todavía no hemos leído el texto oficial de la ordenanza, solo lo que publicó la prensa.</p>
+    <p>
+      Todavía no hemos comparado estos precios con el Registro Oficial, solo con lo que publicó la
+      prensa.
+    </p>
   </article>
 </Page>
 
@@ -99,6 +141,12 @@ const rows = modes.map((mode) => ({
   th:last-child,
   td:last-child {
     padding-right: 0;
+  }
+  .rural {
+    margin-top: 1.5rem;
+  }
+  .rural td {
+    white-space: nowrap;
   }
   small {
     display: block;

@@ -46,7 +46,31 @@ test("an unconfirmed fare says so", () => {
   const doubtful = new Set(network.fares.filter((f) => f.confirmed === false).map((f) => f.mode));
   assert.ok(doubtful.has("metro") && doubtful.has("interparroquial"));
   for (const line of network.lines) {
-    assert.equal(pageOf(line).includes("Por confirmar"), doubtful.has(line.mode), line.id);
+    const known = !doubtful.has(line.mode) || Boolean(line.sections);
+    assert.equal(pageOf(line).includes("Por confirmar"), !known, line.id);
+  }
+});
+
+test("a line that charges by the stretch says what each one costs", () => {
+  const byStretch = network.lines.filter((l) => l.sections);
+  assert.ok(byStretch.length > 0);
+  const fares = page("tarifas/index.html");
+  for (const line of network.lines) {
+    const html = pageOf(line);
+    const { points = [], full } = line.sections ?? {};
+    assert.equal(html.includes('id="tramos"'), points.length > 1, line.id);
+    if (line.sections) assert.ok(fares.includes(`/lineas/${line.id.replaceAll("_", "-")}/`));
+    if (points.length < 2) continue;
+    const table = html.match(/<table id="tramos"[\s\S]*?<\/table>/)[0];
+    const shown = table
+      .split("<tbody")
+      .slice(1)
+      .map((body) => [...body.matchAll(/\$(\d+\.\d\d)/g)].map((m) => Number(m[1])));
+    assert.deepEqual(
+      shown.map((prices) => prices.filter((_, i) => i % 2 === 0)),
+      full.map((row, on) => row.filter((_, off) => off !== on)),
+      line.id,
+    );
   }
 });
 
