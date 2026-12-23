@@ -42,6 +42,21 @@ test("every page has its own title, a description and one h1", () => {
   }
 });
 
+test("a line says when it runs and how sure that is", () => {
+  for (const line of network.lines) {
+    const html = pageOf(line);
+    assert.ok(html.includes(line.notes), line.id);
+    const [, sunday] = html.match(/Domingo y feriados\s*<span class="num"[^>]*>([^<]*)</);
+    const span = line.schedule.sunday;
+    assert.equal(sunday.replace("~", ""), span ? `${span.start}–${span.end}` : "no circula");
+    assert.equal(sunday.startsWith("~"), !!span && /Horario y frecuencia aprox/.test(line.notes));
+  }
+  assert.match(
+    pageOf({ id: "trole_c2" }),
+    /Domingo y feriados\s*<span class="num"[^>]*>no circula</,
+  );
+});
+
 test("an unconfirmed fare says so", () => {
   const doubtful = new Set(network.fares.filter((f) => f.confirmed === false).map((f) => f.mode));
   assert.ok(doubtful.has("metro") && doubtful.has("interparroquial"));
@@ -76,7 +91,7 @@ test("a line that charges by the stretch says what each one costs", () => {
 
 test("unverified lines say so", () => {
   for (const line of network.lines) {
-    assert.equal(pageOf(line).includes("nadie los ha verificado"), !line.verified, line.id);
+    assert.equal(pageOf(line).includes("Nadie lo ha verificado"), !line.verified, line.id);
   }
 });
 

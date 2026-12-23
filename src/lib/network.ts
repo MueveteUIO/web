@@ -34,7 +34,10 @@ export interface Line {
   shapeInferred?: boolean;
   headwayMin: { peak: number; offPeak: number };
   sections?: Sections;
-  schedule: { weekday?: Span; saturday?: Span; sunday?: Span };
+  /** Null: it does not run that day. Holidays go by the Sunday. */
+  schedule: Record<"weekday" | "saturday" | "sunday", Span | null>;
+  /** How sure the route and the hours are, written for whoever rides it. */
+  notes: string;
   verified: boolean;
   lastVerified: string;
 }
