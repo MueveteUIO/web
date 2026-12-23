@@ -8,6 +8,15 @@ interface Span {
   end: string;
 }
 
+/** What a line that charges by the stretch costs, `[on][off]`. */
+export interface Sections {
+  validFrom: string;
+  source: string;
+  points: string[];
+  full: number[][];
+  reduced: number[][];
+}
+
 export interface Line {
   id: string;
   code: string;
@@ -24,6 +33,7 @@ export interface Line {
   returnShape?: [number, number][];
   shapeInferred?: boolean;
   headwayMin: { peak: number; offPeak: number };
+  sections?: Sections;
   schedule: { weekday?: Span; saturday?: Span; sunday?: Span };
   verified: boolean;
   lastVerified: string;
@@ -122,6 +132,17 @@ export const fareOn = (mode: Mode, day: string) =>
   )!;
 
 export const money = (usd: number) => `$${usd.toFixed(2)}`;
+
+/** "$0.40", or "$0.40–$1.45" when it depends on the stretch. */
+export function moneyRange(prices: number[]): string {
+  const [low, high] = [Math.min(...prices), Math.max(...prices)];
+  return low === high ? money(low) : `${money(low)}–${money(high)}`;
+}
+
+/** The lines that charge by the stretch, the dearest first. */
+export const rural = lines
+  .flatMap((line) => (line.sections ? [{ line, sections: line.sections }] : []))
+  .sort((a, b) => Math.max(...b.sections.full.flat()) - Math.max(...a.sections.full.flat()));
 
 /** No accents, no capitals: "la marin" finds "La Marín". */
 export const fold = (text: string) =>

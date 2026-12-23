@@ -1,0 +1,73 @@
+---
+/** What each stretch of a rural line costs, from where the rider gets on. */
+import { money, type Sections } from "../lib/network";
+
+const { points, full, reduced } = Astro.props.sections as Sections;
+---
+
+<label>
+  Subes en
+  <select id="subes">
+    {points.map((name, i) => (
+      <option value={i}>{name}</option>
+    ))}
+  </select>
+</label>
+<table id="tramos">
+  <thead>
+    <tr>
+      <th scope="col">Bajas en</th>
+      <th scope="col">General</th>
+      <th scope="col">Reducida</th>
+    </tr>
+  </thead>
+  {points.map((_, on) => (
+    <tbody hidden={on > 0}>
+      {points.map(
+        (name, off) =>
+          off !== on && (
+            <tr>
+              <th scope="row">{name}</th>
+              <td class="num">{money(full[on]![off]!)}</td>
+              <td class="num">{money(reduced[on]![off]!)}</td>
+            </tr>
+          ),
+      )}
+    </tbody>
+  ))}
+</table>
+
+<script>
+  import "../scripts/stretches";
+</script>
+
+<style>
+  label {
+    display: block;
+    max-width: 26rem;
+    font-weight: 700;
+  }
+  select {
+    display: block;
+    width: 100%;
+    margin-top: 0.4rem;
+    padding: 0.8rem 1rem;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    background: var(--raised);
+    color: var(--ink);
+    font: 400 1.0625rem/1.4 var(--text);
+  }
+  table {
+    margin-top: 1.25rem;
+  }
+  tbody th {
+    font-weight: 400;
+  }
+  th:not(:first-child),
+  td {
+    width: 6rem;
+    padding-right: 0;
+    text-align: right;
+  }
+</style>
