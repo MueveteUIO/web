@@ -1,4 +1,4 @@
-# MuéveteUIO · web
+# Sitio de MuéveteUIO
 
 El sitio de MuéveteUIO: las líneas de Quito, sus paradas, sus horarios y cuánto
 cuestan. Astro genera una página por línea; Caddy las sirve. Casi sin
