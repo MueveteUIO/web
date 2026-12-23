@@ -1,0 +1,74 @@
+---
+import Bands from "../../components/Bands.astro";
+import Reach from "../../components/Reach.astro";
+import Page from "../../layouts/Page.astro";
+import { pathOf, universities, within } from "../../lib/universities";
+---
+
+<Page
+  title="Dónde vivir en Quito según tu universidad | MuéveteUIO"
+  description={`Hasta dónde llegas en bus desde ${universities.length} universidades de Quito y los valles: barrios, minutos, líneas y pasaje.`}
+>
+  <div class="wrap prose">
+    <h1>Dónde vivir según tu universidad</h1>
+    <p class="lead">
+      El azul marca hasta dónde llegas en bus desde cada una. Entra a la tuya y mira los barrios,
+      las líneas y el pasaje.
+    </p>
+    <div class="key">
+      <Bands />
+    </div>
+    <ul class="all">
+      {universities.map((u) => (
+        <li>
+          <a href={pathOf(u)}>
+            <Reach from={u} small />
+            <span class="short">{u.short}</span>
+            <span>{u.name}</span>
+            <span class="soft">{within(u, 45).length} barrios en 45 minutos</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="soft">
+      Todos los mapas tienen la misma escala. Tiempos estimados para salir un martes a las 17:00.
+    </p>
+  </div>
+</Page>
+
+<style>
+  .key {
+    margin-block: 2rem 1.5rem;
+  }
+  .prose .all {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: 2rem 1.25rem;
+    max-width: none;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .all li {
+    margin: 0;
+  }
+  .all a {
+    display: grid;
+    color: inherit;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .short {
+    margin-top: 0.7rem;
+    font: 700 1.625rem/1.1 var(--sign);
+  }
+  .all a:hover .short {
+    text-decoration: underline;
+  }
+  @media (min-width: 40rem) {
+    .prose .all {
+      grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+      gap: 2.75rem 2rem;
+    }
+  }
+</style>

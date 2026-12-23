@@ -248,6 +248,33 @@ a.badge:hover {
   text-decoration: underline;
 }
 
+/* How far one gets: the nearer, the deeper. On the map each band lies over the
+ * wider ones (--over); on its own, it takes the depth they add up to (--deep). */
+.swatch {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  border: 1px solid color-mix(in srgb, var(--action) 45%, transparent);
+  border-radius: 0.3em;
+  background: color-mix(in srgb, var(--action) var(--deep), var(--raised));
+}
+[data-minutes="15"] {
+  --deep: 74%;
+  --over: 0.46;
+}
+[data-minutes="30"] {
+  --deep: 52%;
+  --over: 0.29;
+}
+[data-minutes="45"] {
+  --deep: 32%;
+  --over: 0.2;
+}
+[data-minutes="60"] {
+  --deep: 15%;
+  --over: 0.15;
+}
+
 table {
   border-collapse: collapse;
   width: 100%;
@@ -278,6 +305,7 @@ td.num {
   font-size: 1.875rem;
 }
 .prose p + p,
+.prose ul + p,
 .prose ul {
   margin-top: 1rem;
 }

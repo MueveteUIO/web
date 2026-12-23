@@ -1,0 +1,148 @@
+---
+/* How far the bus takes you from a university: the nearer, the deeper. */
+import { draw, fill, frame, place, x, y } from "../lib/map";
+import { isTrunk, lines } from "../lib/network";
+import { universities, type University } from "../lib/universities";
+
+interface Props {
+  from: University;
+  /** Without names, and all at the same scale: to compare them. */
+  small?: boolean;
+}
+const { from, small = false } = Astro.props;
+const SIDE = 1000;
+
+const edges = (u: University) => u.reach.at(-1)!.areas.flatMap((rings) => rings[0]!);
+const view = small ? frame(universities.flatMap(edges)) : frame([...edges(from), from.at]);
+const k = SIDE / view.side;
+const at = ([lat, lng]: [number, number]) => ({
+  x: Math.round((x(lng) - view.left) * k),
+  y: Math.round((y(lat) - view.top) * k),
+});
+
+const tolerance = view.side / (small ? 500 : 1200);
+const bands = from.reach.toReversed().map((r) => fill(r.areas, tolerance));
+const trunk = lines.filter((l) => l.shape && isTrunk(l));
+const campus = { ...at(from.at), text: from.short, r: small ? 26 : 13 };
+const dots = small
+  ? []
+  : from.neighbourhoods
+      .map((n) => ({ ...at(n.at), text: n.name, r: 6 }))
+      .filter((d) => d.x > 0 && d.x < SIDE && d.y > 0 && d.y < SIDE);
+// The letters that a wide drawing needs would not be read on a phone.
+const names = small
+  ? []
+  : (
+      [
+        ["wide", 25],
+        ["narrow", 40],
+      ] as const
+    ).map(([when, size]) => ({
+      when,
+      size,
+      labels: place([campus, ...dots], size, SIDE),
+    }));
+---
+
+<svg
+  class:list={["reach", { small }]}
+  viewBox={`0 0 ${SIDE} ${SIDE}`}
+  role={small ? undefined : "img"}
+  aria-hidden={small ? "true" : undefined}
+  aria-label={
+    small
+      ? undefined
+      : `Mapa de hasta dónde llegas en bus desde la ${from.short} en 15, 30, 45 y 60 minutos`
+  }
+>
+  <g
+    transform={`scale(${k.toFixed(3)}) translate(${-view.left.toFixed(1)} ${-view.top.toFixed(1)})`}
+  >
+    <image href="/red.svg" x="0" y="-45" width="290" height="430" />
+    <g class="bands">
+      {bands.map((d, i) => (
+        <path data-minutes={from.reach.at(-1 - i)!.minutes} d={d} />
+      ))}
+    </g>
+    {!small &&
+      trunk.map((l) => <path class="trunk" data-mode={l.mode} d={draw(l.shape!, tolerance)} />)}
+  </g>
+  {dots.map((d) => (
+    <circle class="dot" cx={d.x} cy={d.y} r={d.r} />
+  ))}
+  <circle class="campus" cx={campus.x} cy={campus.y} r={campus.r}></circle>
+  {names.map(({ when, size, labels }) => (
+    <g class={when} font-size={size}>
+      {labels.map((l) => (
+        <text x={l.x.toFixed(0)} y={l.y.toFixed(0)} text-anchor={l.anchor}>
+          {l.text}
+        </text>
+      ))}
+    </g>
+  ))}
+</svg>
+
+<style>
+  .reach {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 18px;
+    background: var(--raised);
+  }
+  .bands path {
+    fill: var(--action);
+    fill-opacity: var(--over);
+    fill-rule: evenodd;
+    stroke: var(--action);
+    stroke-opacity: 0.45;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .small .bands path {
+    stroke: none;
+  }
+  .trunk {
+    fill: none;
+    stroke: var(--mode);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .dot {
+    fill: var(--ink);
+    stroke: var(--raised);
+    stroke-width: 3;
+  }
+  .campus {
+    fill: var(--stop);
+    stroke: #fff;
+    stroke-width: 5;
+  }
+  .small .campus {
+    stroke-width: 9;
+  }
+  text {
+    fill: var(--ink);
+    stroke: var(--raised);
+    stroke-width: 0.28em;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    font-family: var(--sign);
+    font-weight: 600;
+  }
+  text:first-child {
+    font-weight: 700;
+  }
+  .wide {
+    display: none;
+  }
+  @container (min-width: 30rem) {
+    .wide {
+      display: inline;
+    }
+    .narrow {
+      display: none;
+    }
+  }
+</style>

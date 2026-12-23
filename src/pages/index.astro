@@ -1,11 +1,15 @@
 ---
 import { Image } from "astro:assets";
+import arriving from "../assets/llegada.webp";
 import routes from "../assets/rutas.webp";
 import waiting from "../assets/viaje.webp";
+import Bands from "../components/Bands.astro";
 import City from "../components/City.astro";
+import Reach from "../components/Reach.astro";
 import Sign from "../components/Sign.astro";
 import Page from "../layouts/Page.astro";
 import { fareOn, lines, money, NEW_FARES, pathOf } from "../lib/network";
+import { pathOf as campusOf, universities } from "../lib/universities";
 
 const before = fareOn("bus_urbano", "2026-12-31");
 const after = fareOn("bus_urbano", NEW_FARES);
@@ -17,6 +21,7 @@ const signs = [
       .map((l) => [l.popularName, l]),
   ).values(),
 ].slice(0, 14);
+const epn = universities.find((u) => u.id === "epn")!;
 const urban = lines.filter((l) => l.mode === "bus_urbano").length;
 ---
 
@@ -52,13 +57,12 @@ const urban = lines.filter((l) => l.mode === "bus_urbano").length;
         <div>
           <h3>Eliges</h3>
           <p>
-            La más rápida, la más barata o la de menos buses. Con el precio exacto del día en que
-            viajas.
+            La más rápida, la más barata o la de menos buses. Con el pasaje del día en que viajas.
           </p>
         </div>
         <Image
           src={routes}
-          alt="Tres rutas de El Recreo a la Politécnica: Metro en 30 minutos por $0.45, Ecovía en 40 por $0.35 y Trolebús en 49 por $0.35, marcada «Si no pasa E1»."
+          alt="La app, de la EPN a Quitumbe: 37 minutos por $0.40 en Ecovía, 36 por $0.45 en Metro."
           widths={[300, 540]}
           sizes="300px"
         />
@@ -82,12 +86,39 @@ const urban = lines.filter((l) => l.mode === "bus_urbano").length;
         <div>
           <h3>Llegas</h3>
           <p>
-            La hora de llegada se corrige con tu avance real, no con el horario. Y cada viaje mejora
-            el siguiente.
+            Te avisa dónde bajarte y corrige la hora de llegada con tu avance real. Si alguien te
+            espera, le mandas la ruta.
           </p>
         </div>
+        <Image
+          src={arriving}
+          alt="La app dentro del bus: «Bájate en Sur El Recreo, en 9 paradas, unos 14 minutos». Debajo, «Llegas 08:52, en 17 min»."
+          widths={[300, 540]}
+          sizes="300px"
+        />
       </li>
     </ol>
+  </section>
+
+  <section class="campus wrap">
+    <div>
+      <h2>¿Vienes a estudiar a Quito?</h2>
+      <p>
+        Antes de arrendar, mira a qué barrios llegas en bus desde tu universidad, en cuántos minutos
+        y por cuánto.
+      </p>
+      <ul>
+        {universities.map((u) => (
+          <li>
+            <a href={campusOf(u)}>{u.short}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="map">
+      <Reach from={epn} />
+      <Bands />
+    </div>
   </section>
 
   <section class="fare">
@@ -95,8 +126,8 @@ const urban = lines.filter((l) => l.mode === "bus_urbano").length;
       <h2>Desde el 1 de enero de 2027, el pasaje es {money(after.full)}</h2>
       <div>
         <p>
-          Hasta el 31 de diciembre cuesta {money(before.full)}. Para estudiantes y tercera edad pasa
-          de {money(before.reduced)} a {money(after.reduced)}. La app calcula cada viaje con la
+          Hasta el 31 de diciembre cuesta {money(before.full)}. Para escuela, colegio y tercera edad
+          pasa de {money(before.reduced)} a {money(after.reduced)}. La app calcula cada viaje con la
           tarifa de ese día.
         </p>
         <p>
@@ -206,8 +237,9 @@ const urban = lines.filter((l) => l.mode === "bus_urbano").length;
   .trip li {
     position: relative;
     display: grid;
-    align-content: start;
-    gap: 1.75rem;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 1.75rem;
     padding-top: 3rem;
   }
   .trip li::before {
@@ -247,7 +279,42 @@ const urban = lines.filter((l) => l.mode === "bus_urbano").length;
     object-position: top;
     border: 1px solid var(--rule);
     border-bottom: 0;
-    border-radius: 22px 22px 0 0;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .campus {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 2.5rem clamp(2rem, 6vw, 5rem);
+    align-items: center;
+  }
+  .campus p {
+    margin-top: 1.25rem;
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+  .campus div > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 2rem;
+  }
+  .campus li a {
+    display: block;
+    padding: 0.45rem 0.9rem 0.5rem;
+    border: 2px solid var(--action);
+    border-radius: 10px;
+    font: 700 1.3125rem/1.2 var(--sign);
+    text-decoration: none;
+  }
+  .campus li a:hover {
+    background: var(--action);
+    color: var(--on-mode);
+  }
+  .campus .map {
+    display: grid;
+    gap: 1rem;
+    container-type: inline-size;
   }
 
   .fare {
@@ -311,6 +378,7 @@ const urban = lines.filter((l) => l.mode === "bus_urbano").length;
       aspect-ratio: 290 / 430;
       max-height: 90svh;
     }
+    .campus,
     .fare .wrap,
     .honest {
       grid-template-columns: 1fr;
@@ -322,6 +390,8 @@ const urban = lines.filter((l) => l.mode === "bus_urbano").length;
       grid-template-columns: 1fr;
     }
     .trip li {
+      grid-row: auto;
+      grid-template-rows: auto;
       padding: 0 0 3rem 3rem;
     }
     .trip li::before {

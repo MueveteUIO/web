@@ -57,6 +57,23 @@ test("a line says when it runs and how sure that is", () => {
   );
 });
 
+test("every university has its page, with its neighbourhoods and lines that exist", () => {
+  const { network: version, universities } = JSON.parse(
+    readFileSync(join(dist, "..", "data", "universities.json"), "utf8"),
+  );
+  assert.equal(version, network.meta.version, "run tool/universities in mobile");
+  const index = page("universidades/index.html");
+  const ids = new Set(network.lines.map((l) => l.id));
+  for (const { id, neighbourhoods } of universities) {
+    const html = page(`universidades/${id}/index.html`);
+    assert.ok(index.includes(`href="/universidades/${id}/"`), id);
+    for (const { name, fastest, cheapest } of neighbourhoods) {
+      assert.match(html, new RegExp(`<h3[^>]*>${name}</h3>`), `${id}: ${name}`);
+      for (const line of [...fastest.lines, ...(cheapest?.lines ?? [])]) assert.ok(ids.has(line));
+    }
+  }
+});
+
 test("an unconfirmed fare says so", () => {
   const doubtful = new Set(network.fares.filter((f) => f.confirmed === false).map((f) => f.mode));
   assert.ok(doubtful.has("metro") && doubtful.has("interparroquial"));
