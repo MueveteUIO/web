@@ -33,7 +33,7 @@ const { sections } = line;
 const days = [
   ["Lunes a viernes", line.schedule.weekday],
   ["Sábado", line.schedule.saturday],
-  ["Domingo y feriados", line.schedule.sunday],
+  [line.schedule.cityHolidays ? "Domingo" : "Domingo y feriados", line.schedule.sunday],
 ] as const;
 const { peak, offPeak } = line.headwayMin;
 /** "~" on what the notes of the line call approximate. */
@@ -112,6 +112,12 @@ const about = (what: "horario" | "frecuencia") =>
               </span>
             </dd>
           ))}
+          {line.schedule.cityHolidays && (
+            <dd>
+              En feriado va con el horario del domingo, o con el del sábado si cae martes o viernes.
+              El 1 de enero empieza a las 08:00.
+            </dd>
+          )}
         </div>
       </dl>
       <p class="soft">

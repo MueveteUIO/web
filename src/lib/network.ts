@@ -34,8 +34,11 @@ export interface Line {
   shapeInferred?: boolean;
   headwayMin: { peak: number; offPeak: number };
   sections?: Sections;
-  /** Null: it does not run that day. Holidays go by the Sunday. */
-  schedule: Record<"weekday" | "saturday" | "sunday", Span | null>;
+  /**
+   * Null: it does not run that day. Holidays go by the Sunday, but the city's own
+   * buses have a rule of their own (V005 in the database).
+   */
+  schedule: Record<"weekday" | "saturday" | "sunday", Span | null> & { cityHolidays?: true };
   /** How sure the route and the hours are, written for whoever rides it. */
   notes: string;
   verified: boolean;

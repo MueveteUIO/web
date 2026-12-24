@@ -46,15 +46,17 @@ test("a line says when it runs and how sure that is", () => {
   for (const line of network.lines) {
     const html = pageOf(line);
     assert.ok(html.includes(line.notes), line.id);
-    const [, sunday] = html.match(/Domingo y feriados\s*<span class="num"[^>]*>([^<]*)</);
+    const { cityHolidays } = line.schedule;
+    const [, holidays, sunday] = html.match(
+      /Domingo( y feriados)?\s*<span class="num"[^>]*>([^<]*)</,
+    );
+    assert.equal(!holidays, !!cityHolidays, line.id);
+    assert.equal(/El\s+1 de enero empieza a las 08:00/.test(html), !!cityHolidays, line.id);
     const span = line.schedule.sunday;
     assert.equal(sunday.replace("~", ""), span ? `${span.start}–${span.end}` : "no circula");
     assert.equal(sunday.startsWith("~"), !!span && /Horario y frecuencia aprox/.test(line.notes));
   }
-  assert.match(
-    pageOf({ id: "trole_c2" }),
-    /Domingo y feriados\s*<span class="num"[^>]*>no circula</,
-  );
+  assert.match(pageOf({ id: "trole_c2" }), /Domingo\s*<span class="num"[^>]*>no circula</);
 });
 
 test("every university has its page, with its neighbourhoods and lines that exist", () => {
