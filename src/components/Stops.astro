@@ -14,7 +14,7 @@ const { line, stops } = Astro.props;
     const others = connections(stop, line);
     return (
       <li>
-        <span>{stop.name}</span>
+        {stop.approx ? <em>{stop.name}</em> : <span>{stop.name}</span>}
         {others.length > 0 && (
           <span class="others">
             {others.slice(0, 5).map((o) => (

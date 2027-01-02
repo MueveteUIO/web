@@ -54,7 +54,12 @@ test("a line says when it runs and how sure that is", () => {
     assert.equal(/El\s+1 de enero empieza a las 08:00/.test(html), !!cityHolidays, line.id);
     const span = line.schedule.sunday;
     assert.equal(sunday.replace("~", ""), span ? `${span.start}–${span.end}` : "no circula");
-    assert.equal(sunday.startsWith("~"), !!span && /Horario y frecuencia aprox/.test(line.notes));
+    assert.equal(
+      sunday.startsWith("~"),
+      !!span &&
+        (line.trust.hours === "estimado" ||
+          /horario[^.;]* (aproximad|una estimaci)/i.test(line.notes)),
+    );
   }
   assert.match(pageOf({ id: "trole_c2" }), /Domingo\s*<span class="num"[^>]*>no circula</);
 });
@@ -108,9 +113,13 @@ test("a line that charges by the stretch says what each one costs", () => {
   }
 });
 
-test("unverified lines say so", () => {
+test("every line says who backs it, and a weak one warns first", () => {
   for (const line of network.lines) {
-    assert.equal(pageOf(line).includes("Nadie lo ha verificado"), !line.verified, line.id);
+    const html = pageOf(line);
+    assert.match(html, /La respaldan? (el|la|un|OpenStreetMap)/, line.id);
+    const weak = line.trust.level === "debil";
+    assert.equal(html.includes("Pocas fuentes confirman esta línea"), weak, line.id);
+    if (line.trust.doubt) assert.ok(html.includes(line.trust.doubt), line.id);
   }
 });
 
@@ -118,5 +127,19 @@ test("nothing inline, nothing from other servers: the policy would block it", ()
   for (const { file, html } of pages) {
     assert.doesNotMatch(html, /<script(?![^>]*\ssrc=")|<style| style="/, file);
     assert.doesNotMatch(html, /(?:src|<link[^>]*href)="https?:(?![^>]*canonical)/, file);
+  }
+});
+
+test("the map has every line, and the stops of each", () => {
+  const map = JSON.parse(readFileSync(join(dist, "mapa", "lineas.json"), "utf8"));
+  assert.equal(map.features.length, network.lines.filter((l) => l.shape).length);
+  for (const line of network.lines) {
+    const file = join(dist, "mapa", "linea", `${line.id.replaceAll("_", "-")}.json`);
+    const stops = JSON.parse(readFileSync(file, "utf8")).features;
+    assert.equal(stops.length, new Set([...line.stopIds, ...(line.returnStopIds ?? [])]).size);
+  }
+  // Nobody else learns where one looks.
+  for (const style of ["dia", "noche"]) {
+    assert.doesNotMatch(readFileSync(join(dist, "mapa", `${style}.json`), "utf8"), /https?:\/\//);
   }
 });

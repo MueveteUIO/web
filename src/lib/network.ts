@@ -12,6 +12,7 @@ interface Span {
 export interface Sections {
   validFrom: string;
   source: string;
+  sourceName: string;
   points: string[];
   full: number[][];
   reduced: number[][];
@@ -33,6 +34,8 @@ export interface Line {
   returnShape?: [number, number][];
   shapeInferred?: boolean;
   headwayMin: { peak: number; offPeak: number };
+  /** When the weekend has an interval of its own. */
+  weekendHeadwayMin?: { saturday?: number; sunday?: number };
   sections?: Sections;
   /**
    * Null: it does not run that day. Holidays go by the Sunday, but the city's own
@@ -41,9 +44,41 @@ export interface Line {
   schedule: Record<"weekday" | "saturday" | "sunday", Span | null> & { cityHolidays?: true };
   /** How sure the route and the hours are, written for whoever rides it. */
   notes: string;
-  verified: boolean;
-  lastVerified: string;
+  trust: Trust;
 }
+
+/** Who says a line runs, and how sure that is (docs/FUENTES.md in the database). */
+export interface Trust {
+  level: "confirmada" | "respaldada" | "debil";
+  /** Who publishes its hours; "estimado" is a guess of ours. */
+  hours: "municipio" | "operadora" | "estimado";
+  by: { kind: keyof typeof witnesses; date: string }[];
+  /** What a rider should know before counting on it. */
+  doubt?: string;
+}
+
+const witnesses = {
+  municipio: "el Municipio",
+  contrato: "el contrato con el Municipio",
+  operadora: "la compañía",
+  tarifa: "la tarifa oficial",
+  prensa: "la prensa",
+  estudio: "un estudio",
+  mapa: "OpenStreetMap",
+  pasajeros: "pasajeros",
+};
+const months = new Intl.DateTimeFormat("es", { month: "long", year: "numeric", timeZone: "UTC" });
+const list = new Intl.ListFormat("es");
+
+/** "el Municipio (octubre de 2021) y OpenStreetMap (marzo de 2026)". */
+export const backersOf = ({ trust }: Line) =>
+  list.format(
+    trust.by.map(({ kind, date }) =>
+      date.length < 7
+        ? `${witnesses[kind]} (${date})`
+        : `${witnesses[kind]} (${months.format(new Date(`${date}-01T00:00:00Z`))})`,
+    ),
+  );
 
 export interface Stop {
   id: string;
@@ -51,6 +86,8 @@ export interface Stop {
   lat: number;
   lng: number;
   parish?: string;
+  /** A corner the bus passes, where nobody has mapped a stop. */
+  approx?: true;
 }
 
 export interface Fare {
@@ -150,9 +187,4 @@ export const rural = lines
   .flatMap((line) => (line.sections ? [{ line, sections: line.sections }] : []))
   .sort((a, b) => Math.max(...b.sections.full.flat()) - Math.max(...a.sections.full.flat()));
 
-/** No accents, no capitals: "la marin" finds "La Marín". */
-export const fold = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
+export { fold } from "./text";

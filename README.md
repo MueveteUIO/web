@@ -34,6 +34,8 @@ scripts/smoke http://localhost:8080
   `tool/universities` en `mobile`. Hay que repetirlo cuando cambia la red; un
   test avisa si quedó viejo.
 - **Lo que no está confirmado lo dice.** Los tests lo exigen en cada página.
+- **`public/mapa` es el mapa de la app**: calles, relieve, letras y estilos. Lo copia
+  `tool/web_map` en `mobile`, y hay que repetirlo cuando cambia el mapa o su estilo.
 - **Nada de otros servidores**: ni fuentes, ni métricas, ni mapas. La política de
   contenido lo bloquea.
 - **La marca es la de la app**: `docs/brand` y `DESIGN.md` del repositorio

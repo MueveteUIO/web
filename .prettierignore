@@ -1,4 +1,5 @@
 dist
+public/mapa
 .astro
 data
 package-lock.json
