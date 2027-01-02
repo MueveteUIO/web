@@ -131,9 +131,8 @@ const about = (what: "horario" | "frecuencia") =>
           <h2>Cuánto pagas en 2027</h2>
           <Stretches sections={sections} />
           <p class="soft note">
-            Precios del <a href={sections.source}>anexo de la ordenanza</a> que publicó Primicias.
-            El anexo nombra lugares, no paradas: cerca de un límite puede variar cinco o diez
-            centavos.
+            Precios del <a href={sections.source}>{sections.sourceName}</a>. El anexo nombra
+            lugares, no paradas: cerca de un límite puede variar cinco o diez centavos.
           </p>
         </>
       )}
