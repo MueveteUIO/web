@@ -42,9 +42,40 @@ export interface Line {
   schedule: Record<"weekday" | "saturday" | "sunday", Span | null> & { cityHolidays?: true };
   /** How sure the route and the hours are, written for whoever rides it. */
   notes: string;
-  verified: boolean;
-  lastVerified: string;
+  trust: Trust;
 }
+
+/** Who says a line runs, and how sure that is (docs/FUENTES.md in the database). */
+export interface Trust {
+  level: "confirmada" | "respaldada" | "debil";
+  /** Who publishes its hours; "estimado" is a guess of ours. */
+  hours: "municipio" | "operadora" | "estimado";
+  by: { kind: keyof typeof witnesses; date: string }[];
+  /** What a rider should know before counting on it. */
+  doubt?: string;
+}
+
+const witnesses = {
+  municipio: "el Municipio",
+  operadora: "la compañía",
+  tarifa: "la tarifa oficial",
+  prensa: "la prensa",
+  estudio: "un estudio",
+  mapa: "OpenStreetMap",
+  pasajeros: "pasajeros",
+};
+const months = new Intl.DateTimeFormat("es", { month: "long", year: "numeric", timeZone: "UTC" });
+const list = new Intl.ListFormat("es");
+
+/** "el Municipio (octubre de 2021) y OpenStreetMap (marzo de 2026)". */
+export const backersOf = ({ trust }: Line) =>
+  list.format(
+    trust.by.map(({ kind, date }) =>
+      date.length < 7
+        ? `${witnesses[kind]} (${date})`
+        : `${witnesses[kind]} (${months.format(new Date(`${date}-01T00:00:00Z`))})`,
+    ),
+  );
 
 export interface Stop {
   id: string;

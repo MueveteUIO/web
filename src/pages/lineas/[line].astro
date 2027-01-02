@@ -5,6 +5,7 @@ import Stretches from "../../components/Stretches.astro";
 import Page from "../../layouts/Page.astro";
 import { draw, frame, x, y } from "../../lib/map";
 import {
+  backersOf,
   fareOn,
   lines,
   modeOf,
@@ -36,9 +37,13 @@ const days = [
   [line.schedule.cityHolidays ? "Domingo" : "Domingo y feriados", line.schedule.sunday],
 ] as const;
 const { peak, offPeak } = line.headwayMin;
-/** "~" on what the notes of the line call approximate or a guess. */
+/** "~" on what nobody publishes, or the notes call a guess. */
 const about = (what: "horario" | "frecuencia") =>
-  new RegExp(`${what}[^.;]* (aproximad|una estimaci)`, "i").test(line.notes) ? "~" : "";
+  line.trust.hours === "estimado" ||
+  new RegExp(`${what}[^.;]* (aproximad|una estimaci)`, "i").test(line.notes)
+    ? "~"
+    : "";
+const weak = line.trust.level === "debil";
 ---
 
 <Page
@@ -120,9 +125,15 @@ const about = (what: "horario" | "frecuencia") =>
           )}
         </div>
       </dl>
+      {(weak || line.trust.doubt) && (
+        <p>
+          {weak && <strong>Pocas fuentes confirman esta línea.</strong>}{" "}
+          {line.trust.doubt ?? "Pregunta en la parada antes de esperarla."}
+        </p>
+      )}
       <p class="soft">
-        {line.notes}
-        {!line.verified && " Nadie lo ha verificado en la calle."}{" "}
+        {line.trust.by.length === 1 ? "La respalda" : "La respaldan"} {backersOf(line)}.{" "}
+        {line.notes}{" "}
         <a href="https://github.com/MueveteUIO/database/issues/new/choose">¿Sabes algo distinto?</a>
       </p>
 
@@ -131,8 +142,8 @@ const about = (what: "horario" | "frecuencia") =>
           <h2>Cuánto pagas en 2027</h2>
           <Stretches sections={sections} />
           <p class="soft note">
-            Precios del <a href={sections.source}>{sections.sourceName}</a>. El anexo nombra
-            lugares, no paradas: cerca de un límite puede variar cinco o diez centavos.
+            Precios: <a href={sections.source}>{sections.sourceName}</a>. La tabla nombra lugares,
+            no paradas: cerca de un límite puede variar cinco o diez centavos.
           </p>
         </>
       )}
