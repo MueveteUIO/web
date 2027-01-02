@@ -113,6 +113,7 @@ const weak = line.trust.level === "debil";
               {before.confirmed === false && <dd>Por confirmar</dd>}
             </>
           )}
+          {line.trust.price && <dd>{line.trust.price}</dd>}
         </div>
         <div>
           <dt>Horario</dt>

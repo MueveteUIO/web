@@ -120,6 +120,7 @@ test("every line says who backs it, and a weak one warns first", () => {
     const weak = line.trust.level === "debil";
     assert.equal(html.includes("Pocas fuentes confirman esta línea"), weak, line.id);
     if (line.trust.doubt) assert.ok(html.includes(line.trust.doubt), line.id);
+    if (line.trust.price) assert.ok(html.includes(line.trust.price), line.id);
   }
 });
 

@@ -55,6 +55,8 @@ export interface Trust {
   by: { kind: keyof typeof witnesses; date: string }[];
   /** What a rider should know before counting on it. */
   doubt?: string;
+  /** Why the driver may ask for more than the price we know. */
+  price?: string;
 }
 
 const witnesses = {
