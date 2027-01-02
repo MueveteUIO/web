@@ -54,7 +54,10 @@ test("a line says when it runs and how sure that is", () => {
     assert.equal(/El\s+1 de enero empieza a las 08:00/.test(html), !!cityHolidays, line.id);
     const span = line.schedule.sunday;
     assert.equal(sunday.replace("~", ""), span ? `${span.start}–${span.end}` : "no circula");
-    assert.equal(sunday.startsWith("~"), !!span && /Horario y frecuencia aprox/.test(line.notes));
+    assert.equal(
+      sunday.startsWith("~"),
+      !!span && /horario[^.;]* (aproximad|una estimaci)/i.test(line.notes),
+    );
   }
   assert.match(pageOf({ id: "trole_c2" }), /Domingo\s*<span class="num"[^>]*>no circula</);
 });

@@ -36,9 +36,9 @@ const days = [
   [line.schedule.cityHolidays ? "Domingo" : "Domingo y feriados", line.schedule.sunday],
 ] as const;
 const { peak, offPeak } = line.headwayMin;
-/** "~" on what the notes of the line call approximate. */
+/** "~" on what the notes of the line call approximate or a guess. */
 const about = (what: "horario" | "frecuencia") =>
-  new RegExp(`${what}[^.;]* aproximad`, "i").test(line.notes) ? "~" : "";
+  new RegExp(`${what}[^.;]* (aproximad|una estimaci)`, "i").test(line.notes) ? "~" : "";
 ---
 
 <Page
