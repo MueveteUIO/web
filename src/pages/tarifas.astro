@@ -10,7 +10,23 @@ const rows = modes
     before: fareOn(mode.id, "2026-12-31"),
     after: fareOn(mode.id, NEW_FARES),
   }));
-const span = moneyRange(rural.flatMap(({ sections }) => sections.full.flat()));
+// The ones that leave the district follow the national agency, not the ordinance.
+const national = rural.filter(({ sections }) => sections.sourceName.includes("ANT"));
+const city = rural.filter((priced) => !national.includes(priced));
+const span = (priced: typeof rural) =>
+  moneyRange(priced.flatMap(({ sections }) => sections.full.flat()));
+const groups = [
+  {
+    title: "A los valles y las parroquias",
+    lines: city,
+    text: `Desde el 1 de enero pagas según dónde subes y dónde bajas: ${span(city)}. En la página de cada línea está el precio de cada tramo.`,
+  },
+  {
+    title: "A Sangolquí y Tambillo",
+    lines: national,
+    text: `Estas líneas salen de Quito y su precio lo fija la ANT, que lo subió un 25 % en agosto de 2026: ${span(national)} según el tramo.`,
+  },
+];
 ---
 
 <Page
@@ -47,30 +63,31 @@ const span = moneyRange(rural.flatMap(({ sections }) => sections.full.flat()));
       </tbody>
     </table>
 
-    <h2>A los valles y las parroquias</h2>
-    <p>
-      Desde el 1 de enero pagas según dónde subes y dónde bajas: {span}. En la página de cada línea
-      está el precio de cada tramo.
-    </p>
-    <table class="rural">
-      <thead>
-        <tr>
-          <th scope="col">Línea</th>
-          <th scope="col">En 2027</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rural.map(({ line, sections }) => (
-          <tr>
-            <th scope="row">
-              <a href={pathOf(line)}>{line.sign}</a>
-              <small>{nameOf(line)}</small>
-            </th>
-            <td class="num">{moneyRange(sections.full.flat())}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    {groups.map(({ title, lines, text }) => (
+      <>
+        <h2>{title}</h2>
+        <p>{text}</p>
+        <table class="rural">
+          <thead>
+            <tr>
+              <th scope="col">Línea</th>
+              <th scope="col">En 2027</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map(({ line, sections }) => (
+              <tr>
+                <th scope="row">
+                  <a href={pathOf(line)}>{line.sign}</a>
+                  <small>{nameOf(line)}</small>
+                </th>
+                <td class="num">{moneyRange(sections.full.flat())}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>
+    ))}
 
     <h2 id="reducida">Quién paga la reducida</h2>
     <p>
@@ -79,8 +96,9 @@ const span = moneyRange(rural.flatMap(({ sections }) => sections.full.flat()));
       Corte Constitucional.
     </p>
     <p>
-      La universidad paga completo. La ordenanza le da al Municipio cinco meses para estudiar si
-      crea una tarifa para universitarios.
+      La universidad paga completo. El alcalde anunció el 29 de diciembre una propuesta de descuento
+      que empezaría por el Metro, el Trolebús y la Ecovía. Falta que la apruebe el Concejo y no hay
+      monto ni fecha.
     </p>
 
     <h2>Transbordos</h2>
@@ -96,8 +114,8 @@ const span = moneyRange(rural.flatMap(({ sections }) => sections.full.flat()));
         2026.
       </li>
       <li>
-        Cuatro líneas que no están en el anexo de tarifas: Selva Alegre, Cocotog, La Capilla y
-        Gualo.
+        Cinco líneas que no están en ninguna tabla de tarifas: Cocotog, La Capilla, Gualo, La
+        Hospitalaria y la de San Juan de Conocoto al Metro San Francisco.
       </li>
       <li>
         Los futuros buses eléctricos. El borrador de julio decía $0.45, y no sabemos si quedó en el
@@ -113,7 +131,17 @@ const span = moneyRange(rural.flatMap(({ sections }) => sections.full.flat()));
         </a>
       </li>
       <li>
-        <a href={rural[0]!.sections.source}>Anexo de tarifas rurales, publicado por Primicias</a>
+        <a href={city[0]!.sections.source}>Anexo de tarifas rurales, publicado por Primicias</a>
+      </li>
+      <li>
+        <a href={national[0]!.sections.source}>
+          Tarifas de la ANT, Registro Oficial del 1 de septiembre de 2026
+        </a>
+      </li>
+      <li>
+        <a href="https://www.elcomercio.com/actualidad/quito/pabel-munoz-anuncia-propuesta-reducir-pasaje-universitarios-quito/">
+          El Comercio: la propuesta para universitarios
+        </a>
       </li>
       <li>
         <a href="https://ecuadorchequea.com/pasaje-personas-con-discapacidad-pagaran-doble-2027-verificacion-cierto-movilidad-quito/">
