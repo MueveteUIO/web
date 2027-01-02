@@ -12,6 +12,7 @@ interface Span {
 export interface Sections {
   validFrom: string;
   source: string;
+  sourceName: string;
   points: string[];
   full: number[][];
   reduced: number[][];
