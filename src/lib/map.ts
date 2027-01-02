@@ -13,7 +13,7 @@ const fromLine = ([px, py]: Point, [ax, ay]: Point, [bx, by]: Point) => {
 };
 
 /** Douglas–Peucker: the same drawing with fewer points. */
-function simplify(points: Point[], tolerance: number): Point[] {
+export function simplify(points: Point[], tolerance: number): Point[] {
   if (points.length < 3) return points;
   const [first, last] = [points[0]!, points.at(-1)!];
   let far = 0;

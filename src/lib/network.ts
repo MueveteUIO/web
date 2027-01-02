@@ -187,9 +187,4 @@ export const rural = lines
   .flatMap((line) => (line.sections ? [{ line, sections: line.sections }] : []))
   .sort((a, b) => Math.max(...b.sections.full.flat()) - Math.max(...a.sections.full.flat()));
 
-/** No accents, no capitals: "la marin" finds "La Marín". */
-export const fold = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
+export { fold } from "./text";

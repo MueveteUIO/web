@@ -13,6 +13,7 @@ const { title, description, cover = false } = Astro.props;
 const address = Astro.site && new URL(Astro.url.pathname, Astro.site);
 const nav = [
   ["/lineas/", "Líneas"],
+  ["/mapa/", "Mapa"],
   ["/tarifas/", "Tarifas"],
   ["/universidades/", "Universidades"],
 ] as const;
@@ -67,6 +68,7 @@ const nav = [
       <div class="wrap">
         <nav aria-label="Pie">
           <a href="/lineas/">Líneas</a>
+          <a href="/mapa/">Mapa</a>
           <a href="/tarifas/">Tarifas</a>
           <a href="/universidades/">Universidades</a>
           <a href="/privacidad/">Privacidad</a>
@@ -134,9 +136,9 @@ const nav = [
       height: auto;
     }
   }
-  /* A phone has room for two; the third is also at the foot. */
+  /* A phone has room for two; the others are also at the foot. */
   @media (max-width: 34rem) {
-    .top nav a:nth-child(3) {
+    .top nav a:nth-child(n + 3) {
       display: none;
     }
   }
