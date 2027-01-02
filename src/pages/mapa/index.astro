@@ -1,0 +1,155 @@
+---
+import "maplibre-gl/dist/maplibre-gl.css";
+import Page from "../../layouts/Page.astro";
+import { lines, meta } from "../../lib/network";
+---
+
+<Page
+  title="Mapa de todas las líneas de bus de Quito | MuéveteUIO"
+  description="Toca una calle de Quito y mira qué líneas de bus, Metro y Trole pasan por ahí, con su recorrido y sus paradas."
+>
+  <div class="map">
+    <div id="mapa" data-version={meta.version}></div>
+    <section class="panel" aria-label="Líneas del mapa">
+      <h1>Mapa</h1>
+      <form class="find" role="search">
+        <input
+          id="q"
+          type="search"
+          autocomplete="off"
+          placeholder="Guamaní, E1, La Marín"
+          aria-label="Busca una línea"
+        />
+      </form>
+      <p id="estado" role="status">
+        Toca una calle y mira cuáles de las {lines.length} líneas pasan por ahí.
+      </p>
+      <ul id="lista"></ul>
+      <noscript>
+        <p>
+          El mapa necesita JavaScript. Mira <a href="/lineas/">la lista de líneas</a>.
+        </p>
+      </noscript>
+    </section>
+  </div>
+</Page>
+
+<script>
+  import "../../scripts/network-map";
+</script>
+
+<style is:global>
+  .map {
+    position: relative;
+    height: calc(100svh - 5rem);
+    min-height: 34rem;
+  }
+  #mapa {
+    position: absolute;
+    inset: 0;
+    font: inherit;
+  }
+  .panel {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 23rem;
+    max-height: calc(100% - 2rem);
+    padding: 1.1rem 1.25rem;
+    border-radius: 14px;
+    background: var(--raised);
+    box-shadow: 0 2px 12px rgb(0 0 0 / 0.18);
+  }
+  .panel > :not(ul) {
+    flex: none;
+  }
+  .panel h1 {
+    font-size: 1.875rem;
+  }
+  #lista {
+    overflow-y: auto;
+    margin-inline: -0.5rem;
+  }
+  #lista button {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6rem 0.5rem;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+  }
+  #lista button:hover span:last-child {
+    text-decoration: underline;
+  }
+  #lista .badge {
+    flex: none;
+    max-width: 45%;
+  }
+  #lista .chosen {
+    display: grid;
+    justify-items: start;
+    gap: 0.6rem;
+    padding: 0 0.5rem;
+  }
+  #lista .chosen button {
+    width: auto;
+    border: 0;
+    padding-inline: 0;
+    color: var(--action);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (max-width: 46rem) {
+    .map {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+    }
+    #mapa {
+      position: relative;
+      inset: auto;
+      height: 58svh;
+    }
+    .panel {
+      position: static;
+      width: auto;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    #lista {
+      overflow: visible;
+    }
+  }
+  .maplibregl-ctrl-group {
+    background: var(--raised);
+  }
+  .maplibregl-ctrl-group button {
+    width: 44px;
+    height: 44px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .maplibregl-ctrl-group .maplibregl-ctrl-icon {
+      filter: invert(1);
+    }
+  }
+  .maplibregl-ctrl.maplibregl-ctrl-attrib,
+  .maplibregl-ctrl-attrib.maplibregl-compact {
+    background: var(--raised);
+    color: var(--ink);
+  }
+  .maplibregl-ctrl-attrib a {
+    color: var(--action);
+  }
+</style>

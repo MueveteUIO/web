@@ -14,13 +14,19 @@
 	encode zstd gzip
 
 	header {
-		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 		Referrer-Policy no-referrer
 		X-Content-Type-Options nosniff
 		Permissions-Policy "geolocation=(), camera=(), microphone=()"
 		Strict-Transport-Security "max-age=31536000"
 		-Server
 	}
+
+	# The map draws its own pictures and works in a thread apart. Each policy has
+	# its own pages: Caddy would let the general one win.
+	@map path /mapa/
+	@rest not path /mapa/
+	header @rest Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+	header @map Content-Security-Policy "default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 
 	# Only prod is for search engines.
 	@hidden not vars {env.MUEVETE_ENVIRONMENT} prod

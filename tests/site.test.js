@@ -129,3 +129,17 @@ test("nothing inline, nothing from other servers: the policy would block it", ()
     assert.doesNotMatch(html, /(?:src|<link[^>]*href)="https?:(?![^>]*canonical)/, file);
   }
 });
+
+test("the map has every line, and the stops of each", () => {
+  const map = JSON.parse(readFileSync(join(dist, "mapa", "lineas.json"), "utf8"));
+  assert.equal(map.features.length, network.lines.filter((l) => l.shape).length);
+  for (const line of network.lines) {
+    const file = join(dist, "mapa", "linea", `${line.id.replaceAll("_", "-")}.json`);
+    const stops = JSON.parse(readFileSync(file, "utf8")).features;
+    assert.equal(stops.length, new Set([...line.stopIds, ...(line.returnStopIds ?? [])]).size);
+  }
+  // Nobody else learns where one looks.
+  for (const style of ["dia", "noche"]) {
+    assert.doesNotMatch(readFileSync(join(dist, "mapa", `${style}.json`), "utf8"), /https?:\/\//);
+  }
+});

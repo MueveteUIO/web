@@ -81,6 +81,9 @@ const weak = line.trust.level === "debil";
         <Sign line={line} as="h1" />
       </div>
       <p id="estado" data-line={line.id} role="status" hidden></p>
+      <p>
+        <a href={`/mapa/#${pathOf(line).split("/")[2]}`}>Ver su recorrido en el mapa</a>
+      </p>
 
       <dl>
         <div>
