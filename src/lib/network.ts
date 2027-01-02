@@ -34,6 +34,8 @@ export interface Line {
   returnShape?: [number, number][];
   shapeInferred?: boolean;
   headwayMin: { peak: number; offPeak: number };
+  /** When the weekend has an interval of its own. */
+  weekendHeadwayMin?: { saturday?: number; sunday?: number };
   sections?: Sections;
   /**
    * Null: it does not run that day. Holidays go by the Sunday, but the city's own
@@ -57,6 +59,7 @@ export interface Trust {
 
 const witnesses = {
   municipio: "el Municipio",
+  contrato: "el contrato con el Municipio",
   operadora: "la compañía",
   tarifa: "la tarifa oficial",
   prensa: "la prensa",
@@ -83,6 +86,8 @@ export interface Stop {
   lat: number;
   lng: number;
   parish?: string;
+  /** A corner the bus passes, where nobody has mapped a stop. */
+  approx?: true;
 }
 
 export interface Fare {
