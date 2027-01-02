@@ -56,7 +56,9 @@ test("a line says when it runs and how sure that is", () => {
     assert.equal(sunday.replace("~", ""), span ? `${span.start}–${span.end}` : "no circula");
     assert.equal(
       sunday.startsWith("~"),
-      !!span && /horario[^.;]* (aproximad|una estimaci)/i.test(line.notes),
+      !!span &&
+        (line.trust.hours === "estimado" ||
+          /horario[^.;]* (aproximad|una estimaci)/i.test(line.notes)),
     );
   }
   assert.match(pageOf({ id: "trole_c2" }), /Domingo\s*<span class="num"[^>]*>no circula</);
@@ -111,9 +113,13 @@ test("a line that charges by the stretch says what each one costs", () => {
   }
 });
 
-test("unverified lines say so", () => {
+test("every line says who backs it, and a weak one warns first", () => {
   for (const line of network.lines) {
-    assert.equal(pageOf(line).includes("Nadie lo ha verificado"), !line.verified, line.id);
+    const html = pageOf(line);
+    assert.match(html, /La respaldan? (el|la|un|OpenStreetMap)/, line.id);
+    const weak = line.trust.level === "debil";
+    assert.equal(html.includes("Pocas fuentes confirman esta línea"), weak, line.id);
+    if (line.trust.doubt) assert.ok(html.includes(line.trust.doubt), line.id);
   }
 });
 
